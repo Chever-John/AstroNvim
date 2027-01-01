@@ -97,11 +97,25 @@ local file_extension_mapping = {
   end,
 }
 
-local inputs = require "neo-tree.ui.inputs"
+-- 以参数数组方式调用系统回收站命令，绕过 shell，避免特殊字符路径被解析/注入
+local function trash_command(path)
+  if vim.fn.executable "trash" == 1 then
+    return { "trash", path }
+  elseif vim.fn.executable "trash-put" == 1 then
+    return { "trash-put", path }
+  elseif vim.fn.executable "gio" == 1 then
+    return { "gio", "trash", path }
+  end
+  return nil
+end
 
--- 以参数数组方式调用 trash，绕过 shell，避免特殊字符路径被解析/注入
 local function trash_path(path)
-  vim.fn.system { "trash", path }
+  local cmd = trash_command(path)
+  if not cmd then
+    vim.notify("No trash command found (install trash, trash-cli, or gio)", vim.log.levels.ERROR)
+    return false
+  end
+  vim.fn.system(cmd)
   if vim.v.shell_error ~= 0 then
     vim.notify("Failed to trash: " .. path, vim.log.levels.ERROR)
     return false
@@ -118,7 +132,7 @@ local function trash(state)
 
   local msg = string.format("Are you sure you want to trash '%s' in Normal mode?", name)
 
-  inputs.confirm(msg, function(confirmed)
+  require("neo-tree.ui.inputs").confirm(msg, function(confirmed)
     if not confirmed then return end
 
     trash_path(node.path)
@@ -135,9 +149,11 @@ local function trash_visual(state, selected_nodes)
     if node.type ~= "message" then table.insert(paths_to_trash, node.path) end
   end
 
+  if #paths_to_trash == 0 then return end
+
   local msg = "Are you sure you want to trash " .. #paths_to_trash .. " items in visual mode?"
 
-  inputs.confirm(msg, function(confirmed)
+  require("neo-tree.ui.inputs").confirm(msg, function(confirmed)
     if not confirmed then return end
 
     for _, path in ipairs(paths_to_trash) do

@@ -87,7 +87,7 @@ return {
           },
           [prefix_debug .. "g"] = {
             function() vim.cmd [[DapShowLog]] end,
-            desc = "Create Dap Launch Json",
+            desc = "Show DAP Log",
           },
           ["gh"] = { function() require("dap.ui.widgets").hover() end, desc = "Debugger Hover" },
         },
@@ -120,12 +120,13 @@ return {
   },
   {
     "rcarriga/nvim-dap-ui",
-    config = function(_, opts)
-      local dap, dapui = require "dap", require "dapui"
+    lazy = true,
+    config = function(plugin, opts)
+      require("astronvim.plugins.configs.nvim-dap-ui")(plugin, opts)
+      local dap = require "dap"
       dap.listeners.after.event_initialized["dapui_config"] = function()
         require("dapui").open { layout = 2, reset = true }
       end
-      dapui.setup(opts)
     end,
   },
 }
