@@ -99,6 +99,16 @@ return {
             command = "set nopaste",
           },
         },
+        goctl_commentstring = {
+          {
+            event = "FileType",
+            pattern = "goctl",
+            desc = "Set commentstring for goctl files",
+            callback = function(args)
+              vim.bo[args.buf].commentstring = "// %s"
+            end,
+          },
+        },
       },
       -- vim options can be configured here
       options = options,

@@ -52,7 +52,7 @@ return {
                 ["<Leader>o"] = { actions.focus_files, desc = "Focus Explorer" }, -- Bring focus to the file panel
               }))
             do
-              local opts
+              local map_opts
               local rhs = def
               local mode = { "n" }
               if type(def) == "table" then
@@ -60,9 +60,9 @@ return {
                 rhs = def[1]
                 def[1] = nil
                 def.mode = nil
-                opts = def
+                map_opts = def
               end
-              out[i] = { mode, lhs, rhs, opts }
+              out[i] = { mode, lhs, rhs, map_opts }
               i = i + 1
             end
             return out

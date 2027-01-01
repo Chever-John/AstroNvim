@@ -210,7 +210,7 @@ return {
 			},
 		},
 	},
-	opts = function(_, opts)
+	opts = function()
 		return {
 			---@type lc.lang
 			lang = "golang",

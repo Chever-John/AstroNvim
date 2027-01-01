@@ -1,3 +1,28 @@
+local hl_cache = {}
+local hl_cache_group = vim.api.nvim_create_augroup("statusline_hl_cache", { clear = true })
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = hl_cache_group,
+  callback = function()
+    hl_cache = {}
+  end,
+})
+vim.api.nvim_create_autocmd("User", {
+  group = hl_cache_group,
+  pattern = "AstroColorScheme",
+  callback = function()
+    hl_cache = {}
+  end,
+})
+
+local function get_cached_hlgroup(name)
+  local cached = hl_cache[name]
+  if cached == nil then
+    cached = require("astroui").get_hlgroup(name)
+    hl_cache[name] = cached
+  end
+  return cached
+end
+
 local overseer_tasks_for_status = function(status)
   return {
     condition = function(self)
@@ -14,11 +39,9 @@ local overseer_tasks_for_status = function(status)
       )
     end,
     hl = function()
-      local get_hlgroup = require("astroui").get_hlgroup
-      local fg = get_hlgroup(string.format("Overseer%s", status)).fg
-      if status == "INIT" then fg = get_hlgroup("Normal").fg end
+      local group = status == "INIT" and "Normal" or string.format("Overseer%s", status)
       return {
-        fg = fg,
+        fg = get_cached_hlgroup(group).fg,
       }
     end,
   }

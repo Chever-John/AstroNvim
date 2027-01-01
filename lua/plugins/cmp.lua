@@ -1,14 +1,30 @@
-local function tailwind(entry, item)
+local function tailwind(entry, item, raw_kind)
   local entryItem = entry:get_completion_item()
-  local color = entryItem.documentation
+  local doc = entryItem and entryItem.documentation
+  if type(doc) ~= "string" then
+    return
+  end
 
-  if color and type(color) == "string" and color:match "^#%x%x%x%x%x%x$" then
-    local hl = "hex-" .. color:sub(2)
+  local is_color = raw_kind == "Color" or doc:match "^#%x%x%x%x%x%x$"
+  if not is_color then
+    return
+  end
 
-    if next(vim.api.nvim_get_hl(0, { name = hl })) == nil then
-      vim.api.nvim_set_hl(0, hl, { fg = color })
+  local nhc_ok, nhc = pcall(require, "nvim-highlight-colors")
+  if nhc_ok and type(nhc.format) == "function" then
+    local proxy = nhc.format(doc, { kind = "Color", abbr = item.abbr })
+    if proxy and proxy.abbr_hl_group and proxy.abbr and proxy.abbr ~= "" then
+      item.kind = " " .. proxy.abbr .. " "
+      item.kind_hl_group = proxy.abbr_hl_group
+      return
     end
+  end
 
+  if doc:match "^#%x%x%x%x%x%x$" then
+    local hl = "hex-" .. doc:sub(2)
+    if next(vim.api.nvim_get_hl(0, { name = hl })) == nil then
+      vim.api.nvim_set_hl(0, hl, { fg = doc })
+    end
     item.kind = " 󱓻 "
     item.kind_hl_group = hl
   end
@@ -189,15 +205,16 @@ return {
             end
           end
 
+          local raw_kind = item.kind
           local mini_icons_ok, mini_icons = pcall(require, "mini.icons")
           if mini_icons_ok then
-            local icon, hl = mini_icons.get("lsp", item.kind or "")
+            local icon, hl = mini_icons.get("lsp", raw_kind or "")
             if icon then
               item.kind = " " .. icon .. " "
               item.kind_hl_group = hl
             end
           end
-          tailwind(entry, item)
+          tailwind(entry, item, raw_kind)
 
           return item
         end,

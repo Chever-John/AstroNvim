@@ -38,6 +38,12 @@ function M.core_mappings(mappings)
     -- 禁用 <Leader> 映射
     maps.n["<Leader>n"] = false
 
+    -- 迁移注释快捷键到 <C-_>（Neovim 0.11+ AstroNvim 默认禁用 Comment.nvim，改用原生 gc/gcc）
+    maps.n["<C-_>"] = maps.n["<Leader>/"] or { "gcc", remap = true, desc = "Toggle comment line" }
+    maps.x["<C-_>"] = maps.x["<Leader>/"] or { "gc", remap = true, desc = "Toggle comment" }
+    maps.n["<Leader>/"] = false
+    maps.x["<Leader>/"] = false
+
     -- 将 Normal 模式下的小写 n 键映射到 utils.better_search 函数，并将参数 “n“ 传递给该函数。
     -- desc 部分是为 which-key 插件添加描述，用于显示按键映射的提示信息。
     -- better_search 函数会处理搜索过程中的错误，并支持数字前缀进行重复搜索。
