@@ -37,6 +37,15 @@
     ],
     "description": "for range without swallowing the separator"
   },
+  "for range key": {
+    "prefix": "forrk",
+    "body": [
+      "for ${1:i} := range ${2:items} {",
+      "\t${0}",
+      "}"
+    ],
+    "description": "for range with index or key only"
+  },
   "ErrCheck": {
     "prefix": "iferr",
     "body": ["if err != nil {", "\t${3}", "}${0}"],

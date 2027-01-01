@@ -4,6 +4,91 @@
 -- 等带注入查询的文件时报 "attempt to call method 'range' (a nil value)"。
 -- 下面在插件加载完成后用 force 重新注册受影响的 handler，同时兼容两种格式。
 -- 迁移到 nvim-treesitter main 分支后应删除本 shim。
+-- Neovim 0.12 即使 `all = false`，`iter_matches` 也会为每个捕获返回列表。
+-- 已归档的 nvim-treesitter master 仍期待单个 TSNode，否则 locals 查询会把
+-- `{ TSNode }` 传给 `locals.lua`。
+local function patch_treesitter_query_results()
+	local queries = require("nvim-treesitter.query")
+	if queries.__leetcode_node_result_compat then
+		return
+	end
+
+	local function to_node(entry)
+		if type(entry) == "table" then
+			return entry[#entry]
+		end
+		return entry
+	end
+
+	local function is_node_userdata(value)
+		if type(value) ~= "userdata" then
+			return false
+		end
+		local ok, parent = pcall(function()
+			return value.parent
+		end)
+		return ok and type(parent) == "function"
+	end
+
+	local function is_node_list(value)
+		local len = #value
+		if len == 0 then
+			return false
+		end
+		for key, item in pairs(value) do
+			if type(key) ~= "number" or key < 1 or key > len or math.floor(key) ~= key then
+				return false
+			end
+			if not is_node_userdata(item) then
+				return false
+			end
+		end
+		return true
+	end
+
+	local tsrange = require("nvim-treesitter.tsrange")
+	local original_from_nodes = tsrange.TSRange and tsrange.TSRange.from_nodes
+	if type(original_from_nodes) == "function" and not tsrange.TSRange.__from_nodes_compat then
+		tsrange.TSRange.from_nodes = function(buf, start_node, end_node)
+			return original_from_nodes(buf, to_node(start_node), to_node(end_node))
+		end
+		tsrange.TSRange.__from_nodes_compat = true
+	end
+
+	local original = queries.iter_prepared_matches
+	if type(original) ~= "function" then
+		return
+	end
+
+	local function normalize(value, seen)
+		if type(value) ~= "table" or seen[value] then
+			return value
+		end
+		seen[value] = true
+
+		if is_node_list(value) then
+			return value[#value]
+		end
+
+		for key, child in pairs(value) do
+			local normalized = normalize(child, seen)
+			if normalized ~= child then
+				value[key] = normalized
+			end
+		end
+		return value
+	end
+
+	queries.iter_prepared_matches = function(...)
+		local iterator = original(...)
+		return function()
+			local match = iterator()
+			return match and normalize(match, {})
+		end
+	end
+	queries.__leetcode_node_result_compat = true
+end
+
 local function patch_treesitter_query_handlers()
 	local query = vim.treesitter.query
 
@@ -100,21 +185,31 @@ local function patch_treesitter_query_handlers()
 	end, opts)
 end
 
-if vim.fn.has("nvim-0.12") == 1 then
-	-- AstroNvim 在启动 init 阶段就会 require query_predicates（原版注册），
-	-- 这里主动先 require 让原版注册完成，随后立即用 force 覆盖。
-	-- 之后任何 require 都命中缓存，不会再把原版 handler 覆盖回来。
-	pcall(require, "nvim-treesitter.query_predicates")
-	pcall(patch_treesitter_query_handlers)
+local function apply_nvim_012_compat(plugin)
+	if plugin then
+		require("lazy.core.loader").add_to_rtp(plugin)
+	end
+	if vim.fn.has("nvim-0.12") == 1 then
+		-- AstroNvim 在启动 init 阶段就会 require query_predicates（原版注册），
+		-- 这里主动先 require 让原版注册完成，随后立即用 force 覆盖。
+		-- 之后任何 require 都命中缓存，不会再把原版 handler 覆盖回来。
+		pcall(patch_treesitter_query_results)
+		pcall(require, "nvim-treesitter.query_predicates")
+		pcall(patch_treesitter_query_handlers)
+	else
+		pcall(require, "nvim-treesitter.query_predicates")
+	end
 end
 
 ---@type LazySpec
 return {
 	"nvim-treesitter/nvim-treesitter",
+	init = apply_nvim_012_compat,
 	opts = {
 		ensure_installed = {
 			"lua",
 			"vim",
+			"cpp",
 			"go",
 			"python",
 			-- add more arguments for adding more treesitter parsers

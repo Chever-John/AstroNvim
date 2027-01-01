@@ -12,25 +12,27 @@ local function tailwind(entry, item)
   end
 end
 
-local function has_words_before()
-  local line, col = unpack(vim.api.nvim_win_get_cursor(0))
-  return col ~= 0 and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match "%s" == nil
-end
-
 local function mapping()
   local cmp = require "cmp"
   local luasnip = require "luasnip"
+
+  local function jump_snippet(direction)
+    if luasnip.jumpable(direction) then
+      luasnip.jump(direction)
+    elseif vim.snippet
+      and type(vim.snippet.active) == "function"
+      and vim.snippet.active { direction = direction }
+    then
+      vim.snippet.jump(direction)
+    end
+  end
 
   return {
     ["<CR>"] = cmp.config.disable,
     -- ctrl + e close cmp window
     -- <C-n> and <C-p> for navigating snippets
-    ["<C-N>"] = cmp.mapping(function()
-      if luasnip.jumpable(1) then luasnip.jump(1) end
-    end, { "i", "s" }),
-    ["<C-P>"] = cmp.mapping(function()
-      if luasnip.jumpable(-1) then luasnip.jump(-1) end
-    end, { "i", "s" }),
+    ["<C-N>"] = cmp.mapping(function() jump_snippet(1) end, { "i", "s" }),
+    ["<C-P>"] = cmp.mapping(function() jump_snippet(-1) end, { "i", "s" }),
     ["<C-K>"] = cmp.mapping(function() cmp.select_prev_item { behavior = cmp.SelectBehavior.Select } end, { "i", "s" }),
     ["<C-J>"] = cmp.mapping(function()
       if cmp.visible() then
@@ -42,15 +44,21 @@ local function mapping()
     ["<Tab>"] = cmp.mapping(function(fallback)
       -- get current mode
       local mode = vim.api.nvim_get_mode().mode
-      if not cmp.visible() then
-        fallback()
-        return
-      end
-
-      if mode == "c" then
-        cmp.confirm { select = true }
-      elseif has_words_before() then
-        cmp.confirm { behavior = cmp.ConfirmBehavior.Replace }
+      if cmp.visible() then
+        if mode == "c" then
+          cmp.confirm { select = true }
+        else
+          cmp.confirm { behavior = cmp.ConfirmBehavior.Replace, select = true }
+        end
+      elseif mode ~= "c" and luasnip.expand_or_jumpable() then
+        luasnip.expand_or_jump()
+      elseif
+        mode ~= "c"
+        and vim.snippet
+        and type(vim.snippet.active) == "function"
+        and vim.snippet.active { direction = 1 }
+      then
+        vim.snippet.jump(1)
       else
         fallback()
       end
@@ -100,6 +108,14 @@ return {
     "AstroNvim/astroui",
   },
   opts = function(_, opts)
+    opts.sources = opts.sources or {}
+    local has_luasnip = vim.iter(opts.sources):any(function(source)
+      return source.name == "luasnip"
+    end)
+    if not has_luasnip then
+      table.insert(opts.sources, { name = "luasnip", priority = 750 })
+    end
+
     return require("astrocore").extend_tbl(opts, {
       completion = {
         completeopt = "menu,menuone,preview,noinsert",
