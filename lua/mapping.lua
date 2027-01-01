@@ -8,6 +8,22 @@ local function toggle_terminal(direction, size)
   return function() require("toggleterm").toggle(vim.v.count1, size, nil, direction) end
 end
 
+local function centered_search(key)
+  return function()
+    local searched, err = pcall(vim.cmd.normal, {
+      args = { (vim.v.count > 0 and vim.v.count or "") .. key },
+      bang = true,
+    })
+    if searched then
+      vim.cmd.normal { args = { "zz" }, bang = true }
+    elseif type(err) == "string" then
+      vim.schedule(function()
+        vim.notify(err, vim.log.levels.ERROR)
+      end)
+    end
+  end
+end
+
 -- 定义模块的核心函数 core_mappings，接受一个 mappings 表作为参数。
 -- 这个表用于存储按键映射配置。如果未传入 mappings 参数，则使用 require("astrocore").empty_map_table() 创建一个空的映射表。
 function M.core_mappings(mappings)
@@ -25,8 +41,8 @@ function M.core_mappings(mappings)
     -- 将 Normal 模式下的小写 n 键映射到 utils.better_search 函数，并将参数 “n“ 传递给该函数。
     -- desc 部分是为 which-key 插件添加描述，用于显示按键映射的提示信息。
     -- better_search 函数会处理搜索过程中的错误，并支持数字前缀进行重复搜索。
-    maps.n.n = { require("utils").better_search "nzz", desc = "Next search" }
-    maps.n.N = { require("utils").better_search "Nzz", desc = "Previous search" }
+    maps.n.n = { centered_search "n", desc = "Next search" }
+    maps.n.N = { centered_search "N", desc = "Previous search" }
 
     -- 在 Visual Mode 下的按键映射。
     -- 表示在 Visual Mode 模式下，K 是按下大写字母 K 键。

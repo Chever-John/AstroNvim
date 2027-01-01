@@ -80,7 +80,7 @@ return {
             },
             hooks = { diff_buf_read = function(bufnr) vim.b[bufnr].view_activated = false end },
             keymaps = {
-              disable_defaults = true,
+              disable_defaults = false,
               view = build_keymaps {
                 [prefix .. "o"] = { actions.conflict_choose "ours", desc = "Take Ours" }, -- Choose the OURS version of a conflict
                 [prefix .. "t"] = { actions.conflict_choose "theirs", desc = "Take Theirs" }, -- Choose the THEIRS version of a conflict
@@ -140,7 +140,7 @@ return {
                 q = actions.close,
                 o = actions.select_entry,
                 ["<CR>"] = actions.select_entry,
-                ["<2-LeftMouse"] = actions.select_entry,
+                ["<2-LeftMouse>"] = actions.select_entry,
               },
             },
           })
