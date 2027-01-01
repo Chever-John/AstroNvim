@@ -50,9 +50,11 @@ local function mapping()
         else
           cmp.confirm { behavior = cmp.ConfirmBehavior.Replace, select = true }
         end
-      elseif luasnip.expand_or_jumpable() then
+      elseif mode ~= "c" and luasnip.expand_or_jumpable() then
         luasnip.expand_or_jump()
-      elseif vim.snippet
+      elseif
+        mode ~= "c"
+        and vim.snippet
         and type(vim.snippet.active) == "function"
         and vim.snippet.active { direction = 1 }
       then
@@ -107,8 +109,12 @@ return {
   },
   opts = function(_, opts)
     opts.sources = opts.sources or {}
-    local has_luasnip = vim.iter(opts.sources):any(function(source) return source.name == "luasnip" end)
-    if not has_luasnip then table.insert(opts.sources, { name = "luasnip", priority = 750 }) end
+    local has_luasnip = vim.iter(opts.sources):any(function(source)
+      return source.name == "luasnip"
+    end)
+    if not has_luasnip then
+      table.insert(opts.sources, { name = "luasnip", priority = 750 })
+    end
 
     return require("astrocore").extend_tbl(opts, {
       completion = {

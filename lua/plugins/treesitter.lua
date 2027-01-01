@@ -13,22 +13,68 @@ local function patch_treesitter_query_results()
 		return
 	end
 
+	local function to_node(entry)
+		if type(entry) == "table" then
+			return entry[#entry]
+		end
+		return entry
+	end
+
+	local function is_node_userdata(value)
+		if type(value) ~= "userdata" then
+			return false
+		end
+		local ok, parent = pcall(function()
+			return value.parent
+		end)
+		return ok and type(parent) == "function"
+	end
+
+	local function is_node_list(value)
+		local len = #value
+		if len == 0 then
+			return false
+		end
+		for key, item in pairs(value) do
+			if type(key) ~= "number" or key < 1 or key > len or math.floor(key) ~= key then
+				return false
+			end
+			if not is_node_userdata(item) then
+				return false
+			end
+		end
+		return true
+	end
+
+	local tsrange = require("nvim-treesitter.tsrange")
+	local original_from_nodes = tsrange.TSRange and tsrange.TSRange.from_nodes
+	if type(original_from_nodes) == "function" and not tsrange.TSRange.__from_nodes_compat then
+		tsrange.TSRange.from_nodes = function(buf, start_node, end_node)
+			return original_from_nodes(buf, to_node(start_node), to_node(end_node))
+		end
+		tsrange.TSRange.__from_nodes_compat = true
+	end
+
 	local original = queries.iter_prepared_matches
 	if type(original) ~= "function" then
 		return
 	end
-	local function normalize(value)
-		if type(value) ~= "table" then
+
+	local function normalize(value, seen)
+		if type(value) ~= "table" or seen[value] then
 			return value
 		end
+		seen[value] = true
 
-		local first = value[1]
-		if type(first) == "userdata" and type(first.parent) == "function" then
+		if is_node_list(value) then
 			return value[#value]
 		end
 
 		for key, child in pairs(value) do
-			value[key] = normalize(child)
+			local normalized = normalize(child, seen)
+			if normalized ~= child then
+				value[key] = normalized
+			end
 		end
 		return value
 	end
@@ -37,7 +83,7 @@ local function patch_treesitter_query_results()
 		local iterator = original(...)
 		return function()
 			local match = iterator()
-			return match and normalize(match)
+			return match and normalize(match, {})
 		end
 	end
 	queries.__leetcode_node_result_compat = true
@@ -139,18 +185,23 @@ local function patch_treesitter_query_handlers()
 	end, opts)
 end
 
-if vim.fn.has("nvim-0.12") == 1 then
-	-- AstroNvim 在启动 init 阶段就会 require query_predicates（原版注册），
-	-- 这里主动先 require 让原版注册完成，随后立即用 force 覆盖。
-	-- 之后任何 require 都命中缓存，不会再把原版 handler 覆盖回来。
-	pcall(patch_treesitter_query_results)
-	pcall(require, "nvim-treesitter.query_predicates")
-	pcall(patch_treesitter_query_handlers)
+local function apply_nvim_012_compat()
+	if vim.fn.has("nvim-0.12") == 1 then
+		-- AstroNvim 在启动 init 阶段就会 require query_predicates（原版注册），
+		-- 这里主动先 require 让原版注册完成，随后立即用 force 覆盖。
+		-- 之后任何 require 都命中缓存，不会再把原版 handler 覆盖回来。
+		pcall(patch_treesitter_query_results)
+		pcall(require, "nvim-treesitter.query_predicates")
+		pcall(patch_treesitter_query_handlers)
+	end
 end
+
+apply_nvim_012_compat()
 
 ---@type LazySpec
 return {
 	"nvim-treesitter/nvim-treesitter",
+	init = apply_nvim_012_compat,
 	opts = {
 		ensure_installed = {
 			"lua",

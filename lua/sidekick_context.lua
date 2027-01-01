@@ -11,8 +11,11 @@ function M.get()
   local win = wins[1] or vim.api.nvim_get_current_win()
   local buf = vim.api.nvim_win_get_buf(win)
   local cursor = vim.api.nvim_win_get_cursor(win)
-  -- getcwd(win) cannot resolve a window in another tab without its tab number.
-  local cwd = vim.api.nvim_win_call(win, function() return vim.fn.getcwd() end)
+  -- getcwd(win) cannot resolve a window in another tab without its tab number;
+  -- pass 0 inside nvim_win_call so getcwd queries the target window rather than the caller.
+  local cwd = vim.api.nvim_win_call(win, function()
+    return vim.fn.getcwd(0)
+  end)
   return {
     win = win,
     buf = buf,
