@@ -61,17 +61,33 @@ local function inject_go_stubs(question)
 
 	for i = start_idx + 1, end_idx - 1 do
 		local line = lines[i]
+		local comment_text = nil
 		if not in_comment then
-			if line:match("^%s*/%*") then
-				in_comment = not line:find("%*/")
+			local open_pos, open_end = line:find("^%s*/%*")
+			if open_pos then
+				local close_pos = line:find("%*/", open_end + 1)
+				if close_pos then
+					comment_text = line:sub(open_end + 1, close_pos - 1)
+				else
+					in_comment = true
+					comment_text = line:sub(open_end + 1)
+				end
 			elseif line:match("%S") and not line:match("^%s*//") then
 				-- 遇到正式代码即停止，避免误解析设计题底部的调用示例注释
 				break
 			end
-		elseif line:find("%*/") then
-			in_comment = false
 		else
-			local stripped = line:gsub("^%s*%*+%s?", "")
+			local close_pos = line:find("%*/")
+			if close_pos then
+				in_comment = false
+				comment_text = line:sub(1, close_pos - 1)
+			else
+				comment_text = line
+			end
+		end
+
+		if comment_text then
+			local stripped = comment_text:gsub("^%s*%*+%s?", "")
 			local trimmed = vim.trim(stripped)
 			if collecting_type then
 				table.insert(type_lines, trimmed == "}" and "}" or stripped)
@@ -144,6 +160,8 @@ return {
 		-- optional
 		{ "rcarriga/nvim-notify", optional = true },
 		{ "nvim-tree/nvim-web-devicons", optional = true },
+	},
+	specs = {
 		{
 			"nvim-treesitter/nvim-treesitter",
 			optional = true,
