@@ -1,5 +1,6 @@
 local M = {}
-local is_win = vim.loop.os_uname().version:find "Windows"
+local uv = vim.uv
+local is_win = uv.os_uname().version:find "Windows"
 
 function M.write_to_file(file_name, content)
   local file = io.open(file_name, "w")
@@ -30,7 +31,7 @@ function M.get_pkg_path(pkg, path, opts)
   opts.warn = opts.warn == nil and true or opts.warn
   path = path or ""
   local ret = root .. "/packages/" .. pkg .. "/" .. path
-  if opts.warn and not vim.loop.fs_stat(ret) and not require("lazy.core.config").headless() then
+  if opts.warn and not uv.fs_stat(ret) and not require("lazy.core.config").headless() then
     vim.schedule(
       function()
         vim.notify(
@@ -52,8 +53,6 @@ function M.get_global_npm_path()
 end
 
 function M.file_exists(filepath) return vim.fn.glob(filepath) ~= "" end
-
-local uv = vim.uv or vim.loop
 
 function M.insert_to_file_first_line(path, content)
   local stat, fd, err_msg, original_content
@@ -127,7 +126,7 @@ end
 -- @param path: The path to check
 -- @return: "file" if it's a file, "directory" if it's a directory, or nil if it doesn't exist
 function M.get_path_type(path)
-  local stat = vim.loop.fs_stat(path)
+  local stat = uv.fs_stat(path)
   if stat then
     return stat.type
   else
@@ -163,23 +162,23 @@ function M.get_filename_without_extension(filepath)
 end
 
 -- Function to get the current working directory relative to the given file path
--- current cwd: /Users/jayce.zhao/.config/nvim/
--- current file_path: /Users/jayce.zhao/.config/nvim/lua/plugins/visual-multi.lua
--- return lua/plugins/visual-multi.lua
+-- current cwd: /path/to/.config/nvim/
+-- current file_path: /path/to/.config/nvim/lua/plugins/example.lua
+-- return lua/plugins/example.lua
 -- @param file_path: The full path of the file
 -- @return: The current working directory relative to the file path
 function M.get_cwd(file_path) return vim.fn.fnamemodify(file_path, ":.") end
 
 -- Function to get the file path relative to the home directory
--- input: /Users/jayce.zhao/.config/nvim/lua/plugins/visual-multi.lua
--- output: ~/.config/nvim/lua/plugins/visual-multi.lua
+-- input: /path/to/.config/nvim/lua/plugins/example.lua
+-- output: ~/.config/nvim/lua/plugins/example.lua
 -- @param file_path: The full path of the file
 -- @return: The file path relative to the home directory
 function M.get_home(file_path) return vim.fn.fnamemodify(file_path, ":~") end
 
 -- Function to get the URI from a file path
--- input: /Users/jayce.zhao/.config/nvim/lua/plugins/visual-multi.lua
--- output: file:///Users/jayce.zhao/.config/nvim/lua/plugins/visual-multi.lua
+-- input: /path/to/.config/nvim/lua/plugins/example.lua
+-- output: file:///path/to/.config/nvim/lua/plugins/example.lua
 -- @param file_path: The full path of the file
 -- @return: The URI corresponding to the file path
 function M.get_uri(file_path) return vim.uri_from_fname(file_path) end
@@ -240,7 +239,7 @@ function M.decode_json(filename)
   file:close()
 
   -- Parse the JSON content
-  local json_parsed, json = pcall(vim.fn.json_decode, content)
+  local json_parsed, json = pcall(vim.json.decode, content)
   if not json_parsed or type(json) ~= "table" then
     return false -- Invalid JSON format
   end

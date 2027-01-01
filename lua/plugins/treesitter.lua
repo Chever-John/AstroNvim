@@ -1,15 +1,10 @@
 -- Neovim 0.12 移除了 query predicate/directive 注册时 `all = false` 的兼容层，
--- 而 nvim-treesitter master 分支（已归档，无后续修复）注册的 handler 仍假设
--- match[capture_id] 是单个 TSNode。0.12 实际传入 TSNode 列表，导致打开 markdown
--- 等带注入查询的文件时报 "attempt to call method 'range' (a nil value)"。
--- 下面在插件加载完成后用 force 重新注册受影响的 handler，同时兼容两种格式。
--- 迁移到 nvim-treesitter main 分支后应删除本 shim。
--- Neovim 0.12 即使 `all = false`，`iter_matches` 也会为每个捕获返回列表。
--- 已归档的 nvim-treesitter master 仍期待单个 TSNode，否则 locals 查询会把
--- `{ TSNode }` 传给 `locals.lua`。
+-- 且即使 `all = false`，`iter_matches` 也会为每个捕获返回 TSNode 列表；
+-- 而已归档的 nvim-treesitter master 仍期待单个 TSNode。
+-- 下面在 init 中补齐 TSNode 列表兼容，迁移到 nvim-treesitter main 分支后应删除本 shim。
 local function patch_treesitter_query_results()
 	local queries = require("nvim-treesitter.query")
-	if queries.__leetcode_node_result_compat then
+	if queries.__nvim012_node_result_compat then
 		return
 	end
 
@@ -86,7 +81,7 @@ local function patch_treesitter_query_results()
 			return match and normalize(match, {})
 		end
 	end
-	queries.__leetcode_node_result_compat = true
+	queries.__nvim012_node_result_compat = true
 end
 
 local function patch_treesitter_query_handlers()
