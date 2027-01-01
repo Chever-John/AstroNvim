@@ -185,7 +185,10 @@ local function patch_treesitter_query_handlers()
 	end, opts)
 end
 
-local function apply_nvim_012_compat()
+local function apply_nvim_012_compat(plugin)
+	if plugin then
+		require("lazy.core.loader").add_to_rtp(plugin)
+	end
 	if vim.fn.has("nvim-0.12") == 1 then
 		-- AstroNvim 在启动 init 阶段就会 require query_predicates（原版注册），
 		-- 这里主动先 require 让原版注册完成，随后立即用 force 覆盖。
@@ -193,10 +196,10 @@ local function apply_nvim_012_compat()
 		pcall(patch_treesitter_query_results)
 		pcall(require, "nvim-treesitter.query_predicates")
 		pcall(patch_treesitter_query_handlers)
+	else
+		pcall(require, "nvim-treesitter.query_predicates")
 	end
 end
-
-apply_nvim_012_compat()
 
 ---@type LazySpec
 return {
