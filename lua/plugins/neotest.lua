@@ -5,6 +5,8 @@ return {
   dependencies = {
     "nvim-lua/plenary.nvim",
     "nvim-neotest/nvim-nio",
+  },
+  specs = {
     {
       "AstroNvim/astroui",
       opts = {

@@ -43,19 +43,21 @@ return {
       config = {
         marksman = {
           on_attach = function()
+            local maps = astrocore.empty_map_table()
             if astrocore.is_available "markdown-preview.nvim" then
-              astrocore.set_mappings({
-                n = {
-                  ["<Leader>lz"] = { "<cmd>MarkdownPreview<CR>", desc = "Markdown Start Preview" },
-                  ["<Leader>lZ"] = { "<cmd>MarkdownPreviewStop<CR>", desc = "Markdown Stop Preview" },
-                  ["<Leader>lp"] = { "<cmd>PastifyAfter<CR>", desc = "Markdown Paste Image After" },
-                  ["<Leader>lP"] = { "<cmd>Pastify<CR>", desc = "Markdown Paste Image" },
-                },
-                x = {
-                  ["<Leader>lt"] = { [[:'<,'>MakeTable! \t<CR>]], desc = "Markdown csv to table(Default:\\t)" },
-                  ["<Leader>lT"] = { markdown_table_change, desc = "Markdown csv to table with separate char" },
-                },
-              }, { buffer = true })
+              maps.n["<Leader>lz"] = { "<cmd>MarkdownPreview<CR>", desc = "Markdown Start Preview" }
+              maps.n["<Leader>lZ"] = { "<cmd>MarkdownPreviewStop<CR>", desc = "Markdown Stop Preview" }
+            end
+            if astrocore.is_available "pastify.nvim" then
+              maps.n["<Leader>lp"] = { "<cmd>PastifyAfter<CR>", desc = "Markdown Paste Image After" }
+              maps.n["<Leader>lP"] = { "<cmd>Pastify<CR>", desc = "Markdown Paste Image" }
+            end
+            if astrocore.is_available "vim-maketable" then
+              maps.x["<Leader>lt"] = { [[:'<,'>MakeTable! \t<CR>]], desc = "Markdown csv to table(Default:\\t)" }
+              maps.x["<Leader>lT"] = { markdown_table_change, desc = "Markdown csv to table with separate char" }
+            end
+            if next(maps.n) ~= nil or next(maps.x) ~= nil then
+              astrocore.set_mappings(maps, { buffer = true })
             end
           end,
         },
@@ -68,7 +70,7 @@ return {
     opts = function(_, opts)
       if opts.ensure_installed ~= "all" then
         opts.ensure_installed =
-          astrocore.list_insert_unique(opts.ensure_installed, { "markdown", "markdown_inline", "html", "latex" })
+          astrocore.list_insert_unique(opts.ensure_installed, { "markdown", "markdown_inline", "html" })
       end
     end,
   },
@@ -104,7 +106,6 @@ return {
   {
     "MeanderingProgrammer/render-markdown.nvim",
     ft = { "markdown", "markdown.mdx" },
-    event = "VeryLazy",
     opts = {
       bullet = {
         right_pad = 1,
@@ -119,8 +120,7 @@ return {
   {
     "mattn/vim-maketable",
     cmd = "MakeTable",
-    event = "BufEnter",
-    ft = "markdown",
+    ft = { "markdown", "markdown.mdx" },
   },
   {
     "stevearc/conform.nvim",

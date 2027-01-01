@@ -45,23 +45,25 @@ end
 ---@type LazySpec
 return {
   "chaozwn/auto-save.nvim",
-  dependencies = {
-    "AstroNvim/astrocore",
-    opts = {
-      autocmds = {
-        autoformat_toggle = {
-          -- Compatibility hooks for forks that emit User AutoSaveWritePre/Post
-          {
-            event = "User",
-            desc = "Disable autoformat before saving",
-            pattern = "AutoSaveWritePre",
-            callback = disable_autoformat,
-          },
-          {
-            event = "User",
-            desc = "Re-enable autoformat after saving",
-            pattern = "AutoSaveWritePost",
-            callback = restore_autoformat,
+  specs = {
+    {
+      "AstroNvim/astrocore",
+      opts = {
+        autocmds = {
+          autoformat_toggle = {
+            -- Compatibility hooks for forks that emit User AutoSaveWritePre/Post
+            {
+              event = "User",
+              desc = "Disable autoformat before saving",
+              pattern = "AutoSaveWritePre",
+              callback = disable_autoformat,
+            },
+            {
+              event = "User",
+              desc = "Re-enable autoformat after saving",
+              pattern = "AutoSaveWritePost",
+              callback = restore_autoformat,
+            },
           },
         },
       },

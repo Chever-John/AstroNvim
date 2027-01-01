@@ -30,13 +30,10 @@ return {
     end,
   },
   {
-    "nvim-telescope/telescope.nvim",
-    dependencies = {
-      {
-        "sindrets/diffview.nvim",
-        event = "User AstroGitFile",
-        cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory" },
-        opts = function(_, opts)
+    "sindrets/diffview.nvim",
+    event = "User AstroGitFile",
+    cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory" },
+    opts = function(_, opts)
           local actions = require "diffview.actions"
           local prefix = "<Leader>D"
           local build_keymaps = function(maps)
@@ -145,8 +142,9 @@ return {
             },
           })
         end,
-      },
-    },
+  },
+  {
+    "nvim-telescope/telescope.nvim",
     opts = function(_, opts)
       local actions = require "telescope.actions"
       local action_state = require "telescope.actions.state"

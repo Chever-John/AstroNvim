@@ -1,10 +1,12 @@
 ---@type LazySpec
 return {
   "numToStr/Comment.nvim",
-  opts = function()
+  event = "VeryLazy",
+  opts = function(_, opts)
     local ft = require "Comment.ft"
     ft.thrift = { "//%s", "/*%s*/" }
     ft.goctl = { "//%s", "/*%s*/" }
+    return opts
   end,
   specs = {
     {
