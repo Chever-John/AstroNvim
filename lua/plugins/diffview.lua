@@ -35,7 +35,7 @@ return {
       {
         "sindrets/diffview.nvim",
         event = "User AstroGitFile",
-        cmd = { "DiffviewOpen" },
+        cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory" },
         opts = function(_, opts)
           local actions = require "diffview.actions"
           local prefix = "<Leader>D"
@@ -47,8 +47,8 @@ return {
                 [prefix .. "q"] = { "<Cmd>DiffviewClose<CR>", desc = "Quit Diffview" }, -- Toggle the file panel.
                 ["]D"] = { actions.select_next_entry, desc = "Next Difference" }, -- Open the diff for the next file
                 ["[D"] = { actions.select_prev_entry, desc = "Previous Difference" }, -- Open the diff for the previous file
-                ["[C"] = { actions.prev_conflict, desc = "Next Conflict" }, -- In the merge_tool: jump to the previous conflict
-                ["]C"] = { actions.next_conflict, desc = "Previous Conflict" }, -- In the merge_tool: jump to the next conflict
+                ["[C"] = { actions.prev_conflict, desc = "Previous Conflict" }, -- In the merge_tool: jump to the previous conflict
+                ["]C"] = { actions.next_conflict, desc = "Next Conflict" }, -- In the merge_tool: jump to the next conflict
                 ["Cl"] = { actions.cycle_layout, desc = "Cycle Diff Layout" }, -- Cycle through available layouts.
                 ["Ct"] = { actions.listing_style, desc = "Cycle Tree Style" }, -- Cycle through available layouts.
                 ["<Leader>e"] = { actions.toggle_files, desc = "Toggle Explorer" }, -- Toggle the file panel.
@@ -71,7 +71,7 @@ return {
             return out
           end
 
-          require("astrocore").extend_tbl(opts, {
+          return require("astrocore").extend_tbl(opts, {
             enhanced_diff_hl = true,
             view = {
               default = { winbar_info = true },

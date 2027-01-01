@@ -25,8 +25,8 @@ function M.core_mappings(mappings)
     -- 将 Normal 模式下的小写 n 键映射到 utils.better_search 函数，并将参数 “n“ 传递给该函数。
     -- desc 部分是为 which-key 插件添加描述，用于显示按键映射的提示信息。
     -- better_search 函数会处理搜索过程中的错误，并支持数字前缀进行重复搜索。
-    maps.n.n = { require("utils").better_search "n", desc = "Next search" }
-    maps.n.N = { require("utils").better_search "N", desc = "Previous search" }
+    maps.n.n = { require("utils").better_search "nzz", desc = "Next search" }
+    maps.n.N = { require("utils").better_search "Nzz", desc = "Previous search" }
 
     -- 在 Visual Mode 下的按键映射。
     -- 表示在 Visual Mode 模式下，K 是按下大写字母 K 键。
@@ -41,9 +41,6 @@ function M.core_mappings(mappings)
       maps.x["<D-s>"] = { "<esc>:w<cr>a", desc = "Save file", silent = true }
       maps.n["<D-s>"] = { "<Cmd>w<cr>", desc = "Save file", silent = true }
     end
-
-    maps.n["n"] = { "nzz" }
-    maps.n["N"] = { "Nzz" }
 
     -- close search highlight
     maps.n["<Leader>nh"] = { ":nohlsearch<CR>", desc = "Close search highlight", silent = true }

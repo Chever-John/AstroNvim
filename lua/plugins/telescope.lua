@@ -23,21 +23,23 @@ return {
             maps.v["<Leader>f"] = { desc = "󰍉 Find" }
 
             --- enter <Leader>fT in normal mode and execute `TodoTelescope` to find the TODO comments.
-            maps.n["<Leader>fT"] = { "<cmd>TodoTelescope<cr>", desc = "Find TODOs" }
+            if is_available "todo-comments.nvim" then
+              maps.n["<Leader>fT"] = { "<cmd>TodoTelescope<cr>", desc = "Find TODOs" }
+            end
 
+            if is_available "telescope-file-browser.nvim" then
+              --- preserve AstroNvim's default `<Leader>fo` (oldfiles) on `<Leader>fO` before remapping.
+              maps.n["<Leader>fO"] = maps.n["<Leader>fo"]
 
-            --- map the '<Leader>fO' to the '<Leader>fo'.
-            maps.n["<Leader>fO"] = maps.n["<Leader>fo"]
+              --- In normal mode, open Telescope file browser, and set current path to the path.
+              --- select_buffer=true allow to select the opened buffers.
+              maps.n["<Leader>fo"] = {
+                "<Cmd>Telescope file_browser path=%:p:h select_buffer=true<CR>",
+                desc = "Open File browser in cwd path",
+              }
 
-            --- In normal mode, open Telescope file browser, and set current path to the path.
-            --- select_buffer=true allow to select the opened buffers.
-            maps.n["<Leader>fo"] = {
-              "<Cmd>Telescope file_browser path=%:p:h select_buffer=true<CR>",
-              desc = "Open File browser in cwd path",
-            }
-
-            --- 
-            maps.n["<Leader>fe"] = { "<Cmd>Telescope file_browser<CR>", desc = "Open File browser in current path" }
+              maps.n["<Leader>fe"] = { "<Cmd>Telescope file_browser<CR>", desc = "Open File browser in current path" }
+            end
           end
         end
         opts.mappings = maps
@@ -82,15 +84,6 @@ return {
       },
       extensions = {},
     })
-  end,
-
-  config = function(...)
-    local status_ok, telescope_config = pcall(require, "astronvim.utils.plugins.telescope")
-    if status_ok then
-      return telescope_config(...)
-    else
-      return require("telescope").setup(...)
-    end
   end,
 }
 
