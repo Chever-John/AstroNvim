@@ -4,7 +4,7 @@ local set_mappings = require("astrocore").set_mappings
 local leetcode_root = vim.fs.normalize(vim.fn.stdpath("data") .. "/leetcode")
 
 local function set_leetcode_gopls(config, root_dir)
-	if vim.fs.normalize(root_dir) ~= leetcode_root then
+	if not root_dir or vim.fs.normalize(root_dir) ~= leetcode_root then
 		return
 	end
 
@@ -64,7 +64,9 @@ return {
 					on_new_config = set_leetcode_gopls,
 					on_attach = function(client, _)
 						-- 下面这行代码创建了一个自动命令，该自动命令会在终端打开、终端关闭或进入缓冲区时触发。
+						local dap_repl_group = vim.api.nvim_create_augroup("pack_go_dap_repl", { clear = true })
 						vim.api.nvim_create_autocmd({ "TermOpen", "TermClose", "BufEnter" }, {
+							group = dap_repl_group,
 							-- pattern 匹配所有文件
 							pattern = "*",
 							desc = "Jump to error line from pack-go",
@@ -179,7 +181,7 @@ return {
 			-- 2. Enables treesitter indentation globally;
 			-- 3. Makes sure Go isn't in the list of languages with disabled indentation.
 			opts.indent = opts.indent or {}
-			opts.indent.enabled = true
+			opts.indent.enable = true
 			-- The `vim.tbl_filter` function creates a new table containing only elems where the callback returns true - effectively removing "go" from the disable list if it exists.
 			if opts.indent.disable then
 				opts.indent.disable = vim.tbl_filter(function(lang)
@@ -195,7 +197,9 @@ return {
 			-- 2. When you type { and press Enter in insert mode:
 			--		2.1It will insert { and } on separate lines
 			--		2.2 Place your cursor on a new line between the braces 
+			local go_brackets_group = vim.api.nvim_create_augroup("pack_go_brackets", { clear = true })
 			vim.api.nvim_create_autocmd("FileType", {
+				group = go_brackets_group,
 				pattern = "go",
 				callback = function()
 					vim.keymap.set("i", "[<CR>", "[<CR>]<ESC>O", { buffer = true, silent = true })
@@ -227,7 +231,7 @@ return {
 	{
 		"edolphin-ydf/goimpl.nvim",
 		ft = "go",
-		requires = {
+		dependencies = {
 			{ "nvim-lua/plenary.nvim" },
 			{ "nvim-lua/popup.nvim" },
 			{ "nvim-telescope/telescope.nvim" },

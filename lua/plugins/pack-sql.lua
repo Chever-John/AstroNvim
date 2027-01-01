@@ -6,6 +6,10 @@ local set_mappings = astrocore.set_mappings
 
 local function create_sqlfluff_config_file()
   local source_file = vim.fn.stdpath "config" .. "/.sqlfluff"
+  if vim.fn.filereadable(source_file) ~= 1 then
+    vim.notify("sqlfluff template not found: " .. source_file, vim.log.levels.WARN)
+    return
+  end
   local target_file = vim.fn.getcwd() .. "/.sqlfluff"
   utils.copy_file(source_file, target_file)
 end
