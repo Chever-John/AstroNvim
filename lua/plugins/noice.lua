@@ -151,11 +151,6 @@ return {
           { filter = { event = "msg_show", find = "%s已写入" }, opts = { skip = true } },
           { filter = { event = "msg_show", find = ".*行发生改变.*" }, opts = { skip = true } },
           { filter = { event = "msg_show", find = ".*fewer lines" }, opts = { skip = true } },
-          { filter = { event = "msg_show", find = ".*vim.tbl_islist is deprecated.*" }, opts = { skip = true } },
-          {
-            filter = { event = "msg_show", find = '.*Run ":checkhealth vim.deprecated".*' },
-            opts = { skip = true },
-          },
           {
             filter = { event = "msg_show", find = "%-32603: Invalid offset" },
             opts = { skip = true },

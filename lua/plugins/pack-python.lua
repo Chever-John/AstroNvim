@@ -12,26 +12,24 @@ return {
       config = {
         basedpyright = {
           on_attach = function()
+            local maps = utils.empty_map_table()
             if is_available "venv-selector.nvim" then
-              set_mappings({
-                n = {
-                  ["<Leader>lv"] = {
-                    "<cmd>VenvSelect<CR>",
-                    desc = "Select VirtualEnv",
-                  },
-                  ["<leader>lV"] = {
-                    function()
-                      utils.notify("Current Env:" .. require("venv-selector").get_active_venv(), vim.log.levels.INFO)
-                    end,
-                    desc = "Show Current VirtualEnv",
-                  },
-                  ["<leader>lo"] = {
-                    "<cmd>PyrightOrganizeImports<CR>",
-                    desc = "Organize Imports",
-                  },
-                },
-              }, { buffer = true })
+              maps.n["<Leader>lv"] = {
+                "<cmd>VenvSelect<CR>",
+                desc = "Select VirtualEnv",
+              }
+              maps.n["<leader>lV"] = {
+                function()
+                  utils.notify("Current Env:" .. require("venv-selector").get_active_venv(), vim.log.levels.INFO)
+                end,
+                desc = "Show Current VirtualEnv",
+              }
             end
+            maps.n["<leader>lo"] = {
+              "<cmd>PyrightOrganizeImports<CR>",
+              desc = "Organize Imports",
+            }
+            set_mappings(maps, { buffer = true })
           end,
           before_init = function(_, c)
             if not c.settings then c.settings = {} end
@@ -43,14 +41,14 @@ return {
           root_dir = function(...)
             local util = require "lspconfig.util"
             return util.find_git_ancestor(...)
-              or util.root_pattern(unpack {
+              or util.root_pattern(
                 "pyproject.toml",
                 "setup.py",
                 "setup.cfg",
                 "requirements.txt",
                 "Pipfile",
-                "pyrightconfig.json",
-              })(...)
+                "pyrightconfig.json"
+              )(...)
           end,
           settings = {
             basedpyright = {
