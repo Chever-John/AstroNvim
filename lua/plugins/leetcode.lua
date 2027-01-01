@@ -62,12 +62,15 @@ local function inject_go_stubs(question)
 	for i = start_idx + 1, end_idx - 1 do
 		local line = lines[i]
 		local comment_text = nil
+		local stop_after_comment = false
 		if not in_comment then
 			local open_pos, open_end = line:find("^%s*/%*")
 			if open_pos then
 				local close_pos = line:find("%*/", open_end + 1)
 				if close_pos then
 					comment_text = line:sub(open_end + 1, close_pos - 1)
+					local trailing = line:sub(close_pos + 2)
+					stop_after_comment = trailing:match("%S") ~= nil and trailing:match("^%s*//") == nil
 				else
 					in_comment = true
 					comment_text = line:sub(open_end + 1)
@@ -81,6 +84,8 @@ local function inject_go_stubs(question)
 			if close_pos then
 				in_comment = false
 				comment_text = line:sub(1, close_pos - 1)
+				local trailing = line:sub(close_pos + 2)
+				stop_after_comment = trailing:match("%S") ~= nil and trailing:match("^%s*//") == nil
 			else
 				comment_text = line
 			end
@@ -129,6 +134,9 @@ local function inject_go_stubs(question)
 					end
 				end
 			end
+		end
+		if stop_after_comment then
+			break
 		end
 	end
 

@@ -25,7 +25,9 @@ local auto_save_after_rename_handler = function(err, result, ctx, config)
     local bufnr = vim.uri_to_bufnr(uri)
     if vim.fn.bufloaded(bufnr) == 1 then
       vim.schedule(function()
-        vim.api.nvim_buf_call(bufnr, function() vim.cmd "write" end)
+        if vim.api.nvim_buf_is_valid(bufnr) then
+          vim.api.nvim_buf_call(bufnr, function() vim.cmd "write" end)
+        end
       end)
     end
   end

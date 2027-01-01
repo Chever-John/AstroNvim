@@ -30,15 +30,7 @@ return {
       },
     },
   },
-  {
-    "mfussenegger/nvim-lint",
-    optional = true,
-    opts = {
-      linters_by_ft = {
-        sh = { "shellcheck" },
-        bash = { "shellcheck" },
-      },
-    },
-  },
+  -- shellcheck is executed natively by bash-language-server (default shellcheckPath = "shellcheck");
+  -- registering it in nvim-lint as well emits duplicate diagnostics.
 }
 
