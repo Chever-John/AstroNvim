@@ -37,10 +37,7 @@ local function mapping()
   local function jump_snippet(direction)
     if luasnip.jumpable(direction) then
       luasnip.jump(direction)
-    elseif vim.snippet
-      and type(vim.snippet.active) == "function"
-      and vim.snippet.active { direction = direction }
-    then
+    elseif vim.snippet and type(vim.snippet.active) == "function" and vim.snippet.active { direction = direction } then
       vim.snippet.jump(direction)
     end
   end
@@ -49,9 +46,15 @@ local function mapping()
     ["<CR>"] = cmp.config.disable,
     -- ctrl + e close cmp window
     -- <C-n> and <C-p> for navigating snippets
-    ["<C-N>"] = cmp.mapping(function() jump_snippet(1) end, { "i", "s" }),
-    ["<C-P>"] = cmp.mapping(function() jump_snippet(-1) end, { "i", "s" }),
-    ["<C-K>"] = cmp.mapping(function() cmp.select_prev_item { behavior = cmp.SelectBehavior.Select } end, { "i", "s" }),
+    ["<C-N>"] = cmp.mapping(function()
+      jump_snippet(1)
+    end, { "i", "s" }),
+    ["<C-P>"] = cmp.mapping(function()
+      jump_snippet(-1)
+    end, { "i", "s" }),
+    ["<C-K>"] = cmp.mapping(function()
+      cmp.select_prev_item { behavior = cmp.SelectBehavior.Select }
+    end, { "i", "s" }),
     ["<C-J>"] = cmp.mapping(function()
       if cmp.visible() then
         cmp.select_next_item { behavior = cmp.SelectBehavior.Select }
@@ -169,7 +172,9 @@ return {
       end,
       config = function(_, opts)
         local cmp = require "cmp"
-        vim.tbl_map(function(val) cmp.setup.cmdline(val.type, val) end, opts)
+        vim.tbl_map(function(val)
+          cmp.setup.cmdline(val.type, val)
+        end, opts)
       end,
     },
     "AstroNvim/astroui",

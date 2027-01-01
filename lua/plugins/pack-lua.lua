@@ -55,12 +55,15 @@ return {
       },
       linters = {
         --- get the selne configuration.
-        selene = { condition = function(ctx) return selene_configured(ctx.filename) end },
+        selene = {
+          condition = function(ctx)
+            return selene_configured(ctx.filename)
+          end,
+        },
       },
     },
   },
 }
-
 
 -- 代码结构简单解释：
 -- return 返回一个 Lua 表（table），其中包含插件的配置信息。这个表会被 lazy.nvim 用来加载和配置插件。

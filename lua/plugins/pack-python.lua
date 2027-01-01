@@ -32,8 +32,12 @@ return {
             set_mappings(maps, { buffer = true })
           end,
           before_init = function(_, c)
-            if not c.settings then c.settings = {} end
-            if not c.settings.python then c.settings.python = {} end
+            if not c.settings then
+              c.settings = {}
+            end
+            if not c.settings.python then
+              c.settings.python = {}
+            end
             c.settings.python.pythonPath = vim.fn.exepath "python"
           end,
           filetypes = { "python" },
@@ -119,7 +123,9 @@ return {
     optional = true,
     dependencies = { "nvim-neotest/neotest-python" },
     opts = function(_, opts)
-      if not opts.adapters then opts.adapters = {} end
+      if not opts.adapters then
+        opts.adapters = {}
+      end
       table.insert(opts.adapters, require "neotest-python"(require("astrocore").plugin_opts "neotest-python"))
     end,
   },
@@ -133,4 +139,3 @@ return {
     },
   },
 }
-

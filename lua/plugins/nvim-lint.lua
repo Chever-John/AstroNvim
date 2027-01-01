@@ -16,7 +16,9 @@ return {
       opts = function(_, opts)
         local timer = (vim.uv or vim.loop).new_timer()
 
-        if not opts.autocmds then opts.autocmds = {} end
+        if not opts.autocmds then
+          opts.autocmds = {}
+        end
 
         -- The code sets up autocommands to trigger linting on various events: BufWritePost, BufWritePost, InsertLeave and TextChanged.
         -- A timer is used to slightly delay the linting process, preventing excessive calls.
@@ -51,18 +53,26 @@ return {
     end
 
     local valid_linters = function(ctx, linters)
-      if not linters then return {} end
+      if not linters then
+        return {}
+      end
       return vim.tbl_filter(function(name)
         local linter = lint.linters[name]
         -- nvim-lint 支持把 linter 定义为返回配置表的函数，运行前先求值
         if type(linter) == "function" then
           local ok, resolved = pcall(linter)
-          if not ok then return false end
+          if not ok then
+            return false
+          end
           linter = resolved
         end
-        if type(linter) ~= "table" then return false end
+        if type(linter) ~= "table" then
+          return false
+        end
         -- 支持自定义 condition 字段（如 selene 仅在有 selene.toml 时启用）
-        if linter.condition and not linter.condition(ctx) then return false end
+        if linter.condition and not linter.condition(ctx) then
+          return false
+        end
         local cmd = type(linter.cmd) == "function" and linter.cmd() or linter.cmd
         return type(cmd) ~= "string" or vim.fn.executable(cmd) == 1
       end, linters)
@@ -74,7 +84,9 @@ return {
       ctx.dirname = vim.fn.fnamemodify(ctx.filename, ":h")
 
       local linters = valid_linters(ctx, orig(...))
-      if not linters[1] then linters = valid_linters(ctx, lint.linters_by_ft["_"]) end -- fallback
+      if not linters[1] then
+        linters = valid_linters(ctx, lint.linters_by_ft["_"])
+      end -- fallback
       astrocore.list_insert_unique(linters, valid_linters(ctx, lint.linters_by_ft["*"])) -- global
 
       return linters
@@ -83,4 +95,3 @@ return {
     lint.try_lint()
   end,
 }
-

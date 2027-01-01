@@ -21,8 +21,12 @@ return {
       opts = function(_, opts)
         local maps = opts.mappings
 
-        local get_file_path = function() return vim.fn.expand "%" end
-        local get_project_path = function() return vim.fn.getcwd() end
+        local get_file_path = function()
+          return vim.fn.expand "%"
+        end
+        local get_project_path = function()
+          return vim.fn.getcwd()
+        end
 
         local prefix = "<Leader>T"
 
@@ -30,39 +34,57 @@ return {
           desc = require("astroui").get_icon("Tests", 1, true) .. "Tests",
         }
         maps.n[prefix .. "t"] = {
-          function() require("neotest").run.run() end,
+          function()
+            require("neotest").run.run()
+          end,
           desc = "Run test",
         }
         maps.n[prefix .. "d"] = {
-          function() require("neotest").run.run { strategy = "dap" } end,
+          function()
+            require("neotest").run.run { strategy = "dap" }
+          end,
           desc = "Debug test",
         }
         maps.n[prefix .. "f"] = {
-          function() require("neotest").run.run(get_file_path()) end,
+          function()
+            require("neotest").run.run(get_file_path())
+          end,
           desc = "Run all tests in file",
         }
         maps.n[prefix .. "p"] = {
-          function() require("neotest").run.run(get_project_path()) end,
+          function()
+            require("neotest").run.run(get_project_path())
+          end,
           desc = "Run all tests in project",
         }
         maps.n[prefix .. "<CR>"] = {
-          function() require("neotest").summary.toggle() end,
+          function()
+            require("neotest").summary.toggle()
+          end,
           desc = "Test Summary",
         }
         maps.n[prefix .. "o"] = {
-          function() require("neotest").output.open() end,
+          function()
+            require("neotest").output.open()
+          end,
           desc = "Output hover",
         }
         maps.n[prefix .. "O"] = {
-          function() require("neotest").output_panel.toggle() end,
+          function()
+            require("neotest").output_panel.toggle()
+          end,
           desc = "Output window",
         }
         maps.n["]T"] = {
-          function() require("neotest").jump.next() end,
+          function()
+            require("neotest").jump.next()
+          end,
           desc = "Next test",
         }
         maps.n["[T"] = {
-          function() require("neotest").jump.prev() end,
+          function()
+            require("neotest").jump.prev()
+          end,
           desc = "Previous test",
         }
 
@@ -72,15 +94,21 @@ return {
           desc = require("astroui").get_icon("Watch", 1, true) .. "Watch",
         }
         maps.n[watch_prefix .. "t"] = {
-          function() require("neotest").watch.toggle() end,
+          function()
+            require("neotest").watch.toggle()
+          end,
           desc = "Toggle watch test",
         }
         maps.n[watch_prefix .. "f"] = {
-          function() require("neotest").watch.toggle(get_file_path()) end,
+          function()
+            require("neotest").watch.toggle(get_file_path())
+          end,
           desc = "Toggle watch all test in file",
         }
         maps.n[watch_prefix .. "p"] = {
-          function() require("neotest").watch.toggle(get_project_path()) end,
+          function()
+            require("neotest").watch.toggle(get_project_path())
+          end,
           desc = "Toggle watch all tests in project",
         }
         maps.n[watch_prefix .. "S"] = {

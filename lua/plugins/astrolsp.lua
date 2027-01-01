@@ -4,7 +4,9 @@ local rename_handler = vim.lsp.handlers[methods.textDocument_rename]
 local auto_save_after_rename_handler = function(err, result, ctx, config)
   rename_handler(err, result, ctx, config)
 
-  if not result then return end
+  if not result then
+    return
+  end
 
   local uris = {}
   if result.documentChanges then
@@ -26,7 +28,9 @@ local auto_save_after_rename_handler = function(err, result, ctx, config)
     if vim.fn.bufloaded(bufnr) == 1 then
       vim.schedule(function()
         if vim.api.nvim_buf_is_valid(bufnr) then
-          vim.api.nvim_buf_call(bufnr, function() vim.cmd "write" end)
+          vim.api.nvim_buf_call(bufnr, function()
+            vim.cmd "write"
+          end)
         end
       end)
     end
@@ -82,4 +86,3 @@ return {
     })
   end,
 }
-

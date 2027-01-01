@@ -118,7 +118,9 @@ return {
             -- it's a left element, so use the left separator
             separator = "left",
             -- set the color of the surrounding based on the current mode using astronvim.utils.status module
-            color = function() return { main = status.hl.mode_bg(), right = "blank_bg" } end,
+            color = function()
+              return { main = status.hl.mode_bg(), right = "blank_bg" }
+            end,
           },
           padding = {
             right = 1,
@@ -186,7 +188,9 @@ return {
         },
         {
           -- define a simple component where the provider is just a folder icon
-          condition = function() return package.loaded.overseer end,
+          condition = function()
+            return package.loaded.overseer
+          end,
           init = function(self)
             local tasks = require("overseer.task_list").list_tasks { unique = true }
             local tasks_by_status = require("overseer.util").tbl_group_by(tasks, "status")
@@ -203,7 +207,9 @@ return {
           },
           on_click = {
             name = "overseer_toggle",
-            callback = function() vim.schedule(vim.cmd.OverseerToggle) end,
+            callback = function()
+              vim.schedule(vim.cmd.OverseerToggle)
+            end,
           },
           overseer_tasks_for_status "INIT",
           overseer_tasks_for_status "CANCELED",
@@ -286,4 +292,3 @@ return {
     end,
   },
 }
-

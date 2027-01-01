@@ -5,4 +5,3 @@ return {
   event = "User AstroFile",
   main = "rainbow-delimiters.setup",
 }
-

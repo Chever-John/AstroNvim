@@ -5,7 +5,9 @@ local M = {}
 local system = vim.uv.os_uname().sysname
 
 local function toggle_terminal(direction, size)
-  return function() require("toggleterm").toggle(vim.v.count1, size, nil, direction) end
+  return function()
+    require("toggleterm").toggle(vim.v.count1, size, nil, direction)
+  end
 end
 
 local function centered_search(key)
@@ -28,7 +30,9 @@ end
 -- 这个表用于存储按键映射配置。如果未传入 mappings 参数，则使用 require("astrocore").empty_map_table() 创建一个空的映射表。
 function M.core_mappings(mappings)
   -- 这段代码确保 mappings 变量不为空。如果调用函数时没有提供 mappings 参数，则会调用 require("astrocore").empty_map_table() 函数创建一个新的空表。这是一种防御性编程的实践，可以避免后续代码出现空指针错误。
-  if not mappings then mappings = require("astrocore").empty_map_table() end
+  if not mappings then
+    mappings = require("astrocore").empty_map_table()
+  end
 
   -- 将传入的 mappings 表赋值给局部变量 maps，后续操作都基于 maps 进行，避免直接修改传入的参数。
   local maps = mappings
@@ -125,7 +129,9 @@ function M.core_mappings(mappings)
 end
 
 function M.lsp_mappings(mappings)
-  if not mappings then mappings = require("astrocore").empty_map_table() end
+  if not mappings then
+    mappings = require("astrocore").empty_map_table()
+  end
   local maps = mappings
   if maps then
     maps.n["gK"] = false

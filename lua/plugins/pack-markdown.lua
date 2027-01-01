@@ -2,7 +2,9 @@ local astrocore = require "astrocore"
 
 local markdown_table_change = function()
   vim.ui.input({ prompt = "Separate Char: " }, function(input)
-    if not input or #input == 0 then return end
+    if not input or #input == 0 then
+      return
+    end
     local execute_command = ([[:'<,'>MakeTable! ]] .. input)
     vim.cmd(execute_command)
   end)
@@ -15,7 +17,9 @@ local function markdownlint()
   local project_config = vim.fn.getcwd() .. "/.markdownlint.jsonc"
   local system_config = vim.fn.stdpath "config" .. "/.markdownlint.jsonc"
   local config = vim.fn.filereadable(project_config) == 1 and project_config or system_config
-  if vim.fn.filereadable(config) == 1 then vim.list_extend(linter.args, { "--config", config }) end
+  if vim.fn.filereadable(config) == 1 then
+    vim.list_extend(linter.args, { "--config", config })
+  end
   return linter
 end
 
@@ -112,8 +116,8 @@ return {
       },
       latex = {
         enabled = true,
-        executable = vim.fn.expand('~/.local/bin/latexencode')
-      }
+        executable = vim.fn.expand "~/.local/bin/latexencode",
+      },
     },
     dependencies = { "nvim-treesitter/nvim-treesitter", "echasnovski/mini.nvim" },
   },
@@ -144,4 +148,3 @@ return {
     },
   },
 }
-

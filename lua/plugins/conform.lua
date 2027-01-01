@@ -29,12 +29,24 @@ return {
         },
         mappings = {
           n = {
-            ["<Leader>lI"] = { function() vim.cmd.ConformInfo() end, desc = "Show Conform Info" },
-            ["<Leader>lf"] = { function() vim.cmd.Format() end, desc = "Format buffer" },
+            ["<Leader>lI"] = {
+              function()
+                vim.cmd.ConformInfo()
+              end,
+              desc = "Show Conform Info",
+            },
+            ["<Leader>lf"] = {
+              function()
+                vim.cmd.Format()
+              end,
+              desc = "Format buffer",
+            },
             ["<Leader>uf"] = {
               function()
                 if vim.b.autoformat == nil then
-                  if vim.g.autoformat == nil then vim.g.autoformat = true end
+                  if vim.g.autoformat == nil then
+                    vim.g.autoformat = true
+                  end
                   vim.b.autoformat = vim.g.autoformat
                 end
                 vim.b.autoformat = not vim.b.autoformat
@@ -46,7 +58,9 @@ return {
             },
             ["<Leader>uF"] = {
               function()
-                if vim.g.autoformat == nil then vim.g.autoformat = true end
+                if vim.g.autoformat == nil then
+                  vim.g.autoformat = true
+                end
                 vim.g.autoformat = not vim.g.autoformat
                 vim.b.autoformat = nil
                 require("astrocore").notify(
@@ -66,11 +80,16 @@ return {
   opts = {
     default_format_opts = { lsp_format = "fallback" },
     format_on_save = function(bufnr)
-      if vim.g.autoformat == nil then vim.g.autoformat = true end
+      if vim.g.autoformat == nil then
+        vim.g.autoformat = true
+      end
       local autoformat = vim.b[bufnr].autoformat
-      if autoformat == nil then autoformat = vim.g.autoformat end
-      if autoformat then return { timeout_ms = 5000 } end
+      if autoformat == nil then
+        autoformat = vim.g.autoformat
+      end
+      if autoformat then
+        return { timeout_ms = 5000 }
+      end
     end,
   },
 }
-
