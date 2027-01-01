@@ -4,17 +4,29 @@ local rename_handler = vim.lsp.handlers[methods.textDocument_rename]
 local auto_save_after_rename_handler = function(err, result, ctx, config)
   rename_handler(err, result, ctx, config)
 
-  if not result or not result.documentChanges then return end
+  if not result then return end
 
-  for _, documentChange in pairs(result.documentChanges) do
-    local textDocument = documentChange.textDocument
-    if textDocument and textDocument.uri then
-      local bufnr = vim.uri_to_bufnr(textDocument.uri)
-      if vim.fn.bufloaded(bufnr) == 1 then
-        vim.schedule(function()
-          vim.api.nvim_buf_call(bufnr, function() vim.cmd "write" end)
-        end)
+  local uris = {}
+  if result.documentChanges then
+    for _, documentChange in pairs(result.documentChanges) do
+      local textDocument = documentChange.textDocument
+      if textDocument and textDocument.uri then
+        uris[textDocument.uri] = true
       end
+    end
+  end
+  if result.changes then
+    for uri, _ in pairs(result.changes) do
+      uris[uri] = true
+    end
+  end
+
+  for uri, _ in pairs(uris) do
+    local bufnr = vim.uri_to_bufnr(uri)
+    if vim.fn.bufloaded(bufnr) == 1 then
+      vim.schedule(function()
+        vim.api.nvim_buf_call(bufnr, function() vim.cmd "write" end)
+      end)
     end
   end
 end
@@ -62,12 +74,6 @@ return {
       autocmds = {},
       -- mappings to be set up on attaching of a language server
       mappings = mappings,
-      -- A custom `on_attach` function to be run after the default `on_attach` function
-      -- takes two parameters `client` and `bufnr`  (`:h lspconfig-setup`)
-      on_attach = function(client, bufnr)
-        -- this would disable semanticTokensProvider for all clients
-        -- client.server_capabilities.semanticTokensProvider = nil
-      end,
       lsp_handlers = {
         [methods.textDocument_rename] = auto_save_after_rename_handler,
       },

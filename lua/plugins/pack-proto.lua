@@ -102,7 +102,9 @@ return {
     opts = {
       formatters = {
         buf = {
-          prepend_args = formatting(),
+          prepend_args = function()
+            return formatting()
+          end,
         },
       },
       formatters_by_ft = {

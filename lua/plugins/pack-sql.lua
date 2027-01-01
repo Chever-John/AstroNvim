@@ -1,4 +1,4 @@
-local sql_ft = { "sql", "mysql", "plsql" }
+local sql_ft = { "sql", "mysql", "plsql", "dbt" }
 
 local utils = require "utils"
 local astrocore = require "astrocore"
@@ -84,6 +84,8 @@ return {
       },
       formatters_by_ft = {
         sql = { "sqlfmt" },
+        mysql = { "sqlfmt" },
+        plsql = { "sqlfmt" },
         dbt = { "sqlfmt" },
       },
     },
@@ -97,6 +99,8 @@ return {
       },
       linters_by_ft = {
         sql = { "sqlfluff" },
+        mysql = { "sqlfluff" },
+        plsql = { "sqlfluff" },
         dbt = { "sqlfluff" },
       },
     },

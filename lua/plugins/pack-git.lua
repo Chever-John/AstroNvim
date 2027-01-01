@@ -3,7 +3,15 @@ return {
   -- Treesitter git support
   {
     "nvim-treesitter/nvim-treesitter",
-    opts = { ensure_installed = { "git_config", "gitcommit", "git_rebase", "gitignore", "gitattributes" } },
+    optional = true,
+    opts = function(_, opts)
+      if opts.ensure_installed ~= "all" then
+        opts.ensure_installed = require("astrocore").list_insert_unique(
+          opts.ensure_installed,
+          { "git_config", "gitcommit", "git_rebase", "gitignore", "gitattributes" }
+        )
+      end
+    end,
   },
 }
 

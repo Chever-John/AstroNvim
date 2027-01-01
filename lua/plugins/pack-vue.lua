@@ -28,7 +28,7 @@ return {
               vue = {
                 updateImportsOnFileMove = { enabled = true },
                 server = {
-                  maxOldSpaceSize = 8092,
+                  maxOldSpaceSize = 8192,
                 },
               },
             },
@@ -70,8 +70,10 @@ return {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     optional = true,
     opts = function(_, opts)
-      opts.ensure_installed =
-        require("astrocore").list_insert_unique(opts.ensure_installed, { "vue-language-server", "js-debug-adapter" })
+      opts.ensure_installed = require("astrocore").list_insert_unique(
+        opts.ensure_installed,
+        { "vue-language-server", "vtsls", "js-debug-adapter" }
+      )
     end,
   },
 }
