@@ -88,7 +88,7 @@ return {
       "mfussenegger/nvim-dap",
       optional = true,
       opts = function()
-        -- Ensure overseer dap = true listeners and JSON5 launch.json support load when DAP starts
+        -- Ensure overseer dap = true listeners (preLaunchTask/postDebugTask) load when DAP starts
         require("lazy").load { plugins = { "overseer.nvim" } }
       end,
     },

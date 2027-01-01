@@ -51,7 +51,7 @@ return {
                 ["]C"] = { actions.next_conflict, desc = "Next Conflict" }, -- In the merge_tool: jump to the next conflict
                 ["Cl"] = { actions.cycle_layout, desc = "Cycle Diff Layout" }, -- Cycle through available layouts.
                 ["Ct"] = { actions.listing_style, desc = "Cycle Tree Style" }, -- Cycle through available layouts.
-                ["<Leader>e"] = { actions.toggle_files, desc = "Toggle Explorer" }, -- Toggle the file panel.
+                ["<leader>e"] = { actions.toggle_files, desc = "Toggle Explorer" }, -- Match diffview default casing to avoid hash-order collision.
                 ["<Leader>o"] = { actions.focus_files, desc = "Focus Explorer" }, -- Bring focus to the file panel
               }))
             do
