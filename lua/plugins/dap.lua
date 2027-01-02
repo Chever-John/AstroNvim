@@ -46,15 +46,15 @@ return {
           },
           [prefix_debug .. "u"] = {
             function()
-              require("dapui").toggle { layout = 2, reset = true }
+              require("dap-view").toggle()
             end,
-            desc = "Toggle Tray Debugger UI and reset layout",
+            desc = "Toggle Debugger View",
           },
-          [prefix_debug .. "U"] = {
+          [prefix_debug .. "w"] = {
             function()
-              require("dapui").toggle { reset = true }
+              require("dap-view").add_expr()
             end,
-            desc = "Toggle All Debugger UI and reset layout",
+            desc = "Add Debugger Watch Expression",
           },
           [prefix_debug .. "r"] = {
             function()
@@ -67,13 +67,6 @@ return {
               require("dap").restart_frame()
             end,
             desc = "Restart (C-F5)",
-          },
-          [prefix_debug .. "d"] = {
-            ---@diagnostic disable-next-line: missing-parameter
-            function()
-              require("dapui").float_element()
-            end,
-            desc = "Open Dap UI Float Element",
           },
           ["<F9>"] = {
             function()
@@ -162,15 +155,14 @@ return {
       show_stop_reason = true,
     },
   },
+  { "rcarriga/nvim-dap-ui", enabled = false },
   {
-    "rcarriga/nvim-dap-ui",
+    "igorlfs/nvim-dap-view",
+    version = "1.*",
+    cmd = { "DapViewOpen", "DapViewClose", "DapViewToggle", "DapViewWatch", "DapViewJump" },
     lazy = true,
-    config = function(plugin, opts)
-      require "astronvim.plugins.configs.nvim-dap-ui"(plugin, opts)
-      local dap = require "dap"
-      dap.listeners.after.event_initialized["dapui_config"] = function()
-        require("dapui").open { layout = 2, reset = true }
-      end
-    end,
+    opts = {
+      auto_toggle = true,
+    },
   },
 }

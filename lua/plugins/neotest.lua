@@ -4,7 +4,7 @@ return {
   lazy = true,
   dependencies = {
     "nvim-lua/plenary.nvim",
-    "nvim-neotest/nvim-nio",
+    { "nvim-neotest/nvim-nio", lazy = true },
   },
   specs = {
     {

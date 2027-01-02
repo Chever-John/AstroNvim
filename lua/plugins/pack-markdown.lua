@@ -42,20 +42,6 @@ end
 ---@type LazySpec
 return {
   {
-    "AstroNvim/astrocore",
-    ---@param opts AstroCoreOpts
-    opts = function(_, opts)
-      return require("astrocore").extend_tbl(opts, {
-        options = {
-          g = {
-            mkdp_auto_close = 0,
-            mkdp_combine_preview = 1,
-          },
-        },
-      })
-    end,
-  },
-  {
     "AstroNvim/astrolsp",
     ---@type AstroLSPOpts
     opts = {
@@ -64,9 +50,9 @@ return {
         marksman = {
           on_attach = function()
             local maps = astrocore.empty_map_table()
-            if astrocore.is_available "markdown-preview.nvim" then
-              maps.n["<Leader>lz"] = { "<cmd>MarkdownPreview<CR>", desc = "Markdown Start Preview" }
-              maps.n["<Leader>lZ"] = { "<cmd>MarkdownPreviewStop<CR>", desc = "Markdown Stop Preview" }
+            if astrocore.is_available "mdkite.nvim" then
+              maps.n["<Leader>lz"] = { "<cmd>MdKite toggle<CR>", desc = "Markdown Toggle Preview" }
+              maps.n["<Leader>lZ"] = { "<cmd>MdKite stop<CR>", desc = "Markdown Stop Preview" }
             end
             if astrocore.is_available "pastify.nvim" then
               maps.n["<Leader>lp"] = { "<cmd>PastifyAfter<CR>", desc = "Markdown Paste Image After" }
@@ -98,16 +84,16 @@ return {
         require("astrocore").list_insert_unique(opts.ensure_installed, { "marksman", "prettierd", "markdownlint" })
     end,
   },
-  -- install with yarn or npm
   {
-    "iamcco/markdown-preview.nvim",
-    cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
-    build = "cd app && yarn install",
-    ft = { "markdown", "markdown.mdx" },
-    init = function()
-      local plugin = require("lazy.core.config").spec.plugins["markdown-preview.nvim"]
-      vim.g.mkdp_filetypes = require("lazy.core.plugin").values(plugin, "ft", true)
-    end,
+    "selimacerbas/mdkite.nvim",
+    dependencies = { { "selimacerbas/kitehost.nvim", lazy = true } },
+    cmd = "MdKite",
+    lazy = true,
+    opts = {
+      instance_mode = "takeover",
+      open_browser = true,
+      default_theme = "dark",
+    },
   },
   {
     "TobinPalmer/pastify.nvim",
