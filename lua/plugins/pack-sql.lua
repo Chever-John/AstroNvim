@@ -1,4 +1,4 @@
-local sql_ft = { "sql", "mysql", "plsql" }
+local sql_ft = { "sql", "mysql", "plsql", "dbt" }
 
 local utils = require "utils"
 local astrocore = require "astrocore"
@@ -14,7 +14,9 @@ local function create_sqlfluff_config_file()
   utils.copy_file(source_file, target_file)
 end
 
-local function formatting() return { "--dialect", "polyglot" } end
+local function formatting()
+  return { "--dialect", "polyglot" }
+end
 
 -- 以函数形式定义 linter：nvim-lint 每次运行前都会调用求值，
 -- --config 跟随当前 cwd 动态解析，且只在配置文件真实存在时才传入。
@@ -84,6 +86,8 @@ return {
       },
       formatters_by_ft = {
         sql = { "sqlfmt" },
+        mysql = { "sqlfmt" },
+        plsql = { "sqlfmt" },
         dbt = { "sqlfmt" },
       },
     },
@@ -97,9 +101,10 @@ return {
       },
       linters_by_ft = {
         sql = { "sqlfluff" },
+        mysql = { "sqlfluff" },
+        plsql = { "sqlfluff" },
         dbt = { "sqlfluff" },
       },
     },
   },
 }
-

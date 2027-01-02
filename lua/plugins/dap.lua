@@ -9,69 +9,106 @@ return {
       mappings = {
         n = {
           [prefix_debug .. "q"] = {
-            function() require("dap").terminate() end,
+            function()
+              require("dap").terminate()
+            end,
             desc = "Terminate Session (S-F5)",
           },
           [prefix_debug .. "Q"] = {
-            function() require("dap").close() end,
+            function()
+              require("dap").close()
+            end,
             desc = "Close Session",
           },
           [prefix_debug .. "j"] = {
-            function() require("dap").down() end,
+            function()
+              require("dap").down()
+            end,
             desc = "Down Strace",
           },
           [prefix_debug .. "k"] = {
-            function() require("dap").up() end,
+            function()
+              require("dap").up()
+            end,
             desc = "Up Strace",
           },
           [prefix_debug .. "p"] = {
-            function() require("dap.ui.widgets").preview() end,
+            function()
+              require("dap.ui.widgets").preview()
+            end,
             desc = "Debugger Preview",
           },
-          [prefix_debug .. "P"] = { function() require("dap").pause() end, desc = "Pause (F6)" },
+          [prefix_debug .. "P"] = {
+            function()
+              require("dap").pause()
+            end,
+            desc = "Pause (F6)",
+          },
           [prefix_debug .. "u"] = {
-            function() require("dapui").toggle { layout = 2, reset = true } end,
+            function()
+              require("dapui").toggle { layout = 2, reset = true }
+            end,
             desc = "Toggle Tray Debugger UI and reset layout",
           },
           [prefix_debug .. "U"] = {
-            function() require("dapui").toggle { reset = true } end,
+            function()
+              require("dapui").toggle { reset = true }
+            end,
             desc = "Toggle All Debugger UI and reset layout",
           },
           [prefix_debug .. "r"] = {
-            function() require("dap").run_last() end,
+            function()
+              require("dap").run_last()
+            end,
             desc = "Run Last",
           },
           [prefix_debug .. "R"] = {
-            function() require("dap").restart_frame() end,
+            function()
+              require("dap").restart_frame()
+            end,
             desc = "Restart (C-F5)",
           },
           [prefix_debug .. "d"] = {
             ---@diagnostic disable-next-line: missing-parameter
-            function() require("dapui").float_element() end,
+            function()
+              require("dapui").float_element()
+            end,
             desc = "Open Dap UI Float Element",
           },
           ["<F9>"] = {
-            function() require("persistent-breakpoints.api").toggle_breakpoint() end,
+            function()
+              require("persistent-breakpoints.api").toggle_breakpoint()
+            end,
             desc = "Debugger: Toggle Breakpoint",
           },
           [prefix_debug .. "b"] = {
-            function() require("persistent-breakpoints.api").toggle_breakpoint() end,
+            function()
+              require("persistent-breakpoints.api").toggle_breakpoint()
+            end,
             desc = "Toggle Breakpoint (F9)",
           },
           [prefix_debug .. "B"] = {
-            function() require("persistent-breakpoints.api").clear_all_breakpoints() end,
+            function()
+              require("persistent-breakpoints.api").clear_all_breakpoints()
+            end,
             desc = "Clear All Breakpoints",
           },
           [prefix_debug .. "C"] = {
-            function() require("persistent-breakpoints.api").set_conditional_breakpoint() end,
+            function()
+              require("persistent-breakpoints.api").set_conditional_breakpoint()
+            end,
             desc = "Conditional Breakpoint (S-F9)",
           },
           ["<F21>"] = {
-            function() require("persistent-breakpoints.api").set_conditional_breakpoint() end,
+            function()
+              require("persistent-breakpoints.api").set_conditional_breakpoint()
+            end,
             desc = "Conditional Breakpoint (S-F9)",
           },
           [prefix_debug .. "S"] = {
-            function() require("dap").run_to_cursor() end,
+            function()
+              require("dap").run_to_cursor()
+            end,
             desc = "Run To Cursor",
           },
           [prefix_debug .. "s"] = {
@@ -86,10 +123,17 @@ return {
             desc = "Create Dap Launch Json",
           },
           [prefix_debug .. "g"] = {
-            function() vim.cmd [[DapShowLog]] end,
+            function()
+              vim.cmd [[DapShowLog]]
+            end,
             desc = "Show DAP Log",
           },
-          ["gh"] = { function() require("dap.ui.widgets").hover() end, desc = "Debugger Hover" },
+          ["gh"] = {
+            function()
+              require("dap.ui.widgets").hover()
+            end,
+            desc = "Debugger Hover",
+          },
         },
       },
     },
@@ -122,7 +166,7 @@ return {
     "rcarriga/nvim-dap-ui",
     lazy = true,
     config = function(plugin, opts)
-      require("astronvim.plugins.configs.nvim-dap-ui")(plugin, opts)
+      require "astronvim.plugins.configs.nvim-dap-ui"(plugin, opts)
       local dap = require "dap"
       dap.listeners.after.event_initialized["dapui_config"] = function()
         require("dapui").open { layout = 2, reset = true }
@@ -130,4 +174,3 @@ return {
     end,
   },
 }
-

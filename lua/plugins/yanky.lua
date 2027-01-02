@@ -6,7 +6,11 @@ return {
   keys = {
     {
       "<Leader>fy",
-      function() require("telescope").extensions.yank_history.yank_history() end,
+      function()
+        local telescope = require "telescope"
+        pcall(telescope.load_extension, "yank_history")
+        telescope.extensions.yank_history.yank_history()
+      end,
       mode = { "n", "x" },
       desc = "Find yank history",
     },
@@ -19,6 +23,5 @@ return {
   },
   config = function(_, opts)
     require("yanky").setup(opts)
-    require("telescope").load_extension "yank_history"
   end,
 }

@@ -1,14 +1,30 @@
-local function tailwind(entry, item)
+local function tailwind(entry, item, raw_kind)
   local entryItem = entry:get_completion_item()
-  local color = entryItem.documentation
+  local doc = entryItem and entryItem.documentation
+  if type(doc) ~= "string" then
+    return
+  end
 
-  if color and type(color) == "string" and color:match "^#%x%x%x%x%x%x$" then
-    local hl = "hex-" .. color:sub(2)
+  local is_color = raw_kind == "Color" or doc:match "^#%x%x%x%x%x%x$"
+  if not is_color then
+    return
+  end
 
-    if next(vim.api.nvim_get_hl(0, { name = hl })) == nil then
-      vim.api.nvim_set_hl(0, hl, { fg = color })
+  local nhc_ok, nhc = pcall(require, "nvim-highlight-colors")
+  if nhc_ok and type(nhc.format) == "function" then
+    local proxy = nhc.format(doc, { kind = "Color", abbr = item.abbr })
+    if proxy and proxy.abbr_hl_group and proxy.abbr and proxy.abbr ~= "" then
+      item.kind = " " .. proxy.abbr .. " "
+      item.kind_hl_group = proxy.abbr_hl_group
+      return
     end
+  end
 
+  if doc:match "^#%x%x%x%x%x%x$" then
+    local hl = "hex-" .. doc:sub(2)
+    if next(vim.api.nvim_get_hl(0, { name = hl })) == nil then
+      vim.api.nvim_set_hl(0, hl, { fg = doc })
+    end
     item.kind = " 󱓻 "
     item.kind_hl_group = hl
   end
@@ -21,10 +37,7 @@ local function mapping()
   local function jump_snippet(direction)
     if luasnip.jumpable(direction) then
       luasnip.jump(direction)
-    elseif vim.snippet
-      and type(vim.snippet.active) == "function"
-      and vim.snippet.active { direction = direction }
-    then
+    elseif vim.snippet and type(vim.snippet.active) == "function" and vim.snippet.active { direction = direction } then
       vim.snippet.jump(direction)
     end
   end
@@ -33,9 +46,15 @@ local function mapping()
     ["<CR>"] = cmp.config.disable,
     -- ctrl + e close cmp window
     -- <C-n> and <C-p> for navigating snippets
-    ["<C-N>"] = cmp.mapping(function() jump_snippet(1) end, { "i", "s" }),
-    ["<C-P>"] = cmp.mapping(function() jump_snippet(-1) end, { "i", "s" }),
-    ["<C-K>"] = cmp.mapping(function() cmp.select_prev_item { behavior = cmp.SelectBehavior.Select } end, { "i", "s" }),
+    ["<C-N>"] = cmp.mapping(function()
+      jump_snippet(1)
+    end, { "i", "s" }),
+    ["<C-P>"] = cmp.mapping(function()
+      jump_snippet(-1)
+    end, { "i", "s" }),
+    ["<C-K>"] = cmp.mapping(function()
+      cmp.select_prev_item { behavior = cmp.SelectBehavior.Select }
+    end, { "i", "s" }),
     ["<C-J>"] = cmp.mapping(function()
       if cmp.visible() then
         cmp.select_next_item { behavior = cmp.SelectBehavior.Select }
@@ -153,7 +172,9 @@ return {
       end,
       config = function(_, opts)
         local cmp = require "cmp"
-        vim.tbl_map(function(val) cmp.setup.cmdline(val.type, val) end, opts)
+        vim.tbl_map(function(val)
+          cmp.setup.cmdline(val.type, val)
+        end, opts)
       end,
     },
     "AstroNvim/astroui",
@@ -189,15 +210,16 @@ return {
             end
           end
 
+          local raw_kind = item.kind
           local mini_icons_ok, mini_icons = pcall(require, "mini.icons")
           if mini_icons_ok then
-            local icon, hl = mini_icons.get("lsp", item.kind or "")
+            local icon, hl = mini_icons.get("lsp", raw_kind or "")
             if icon then
               item.kind = " " .. icon .. " "
               item.kind_hl_group = hl
             end
           end
-          tailwind(entry, item)
+          tailwind(entry, item, raw_kind)
 
           return item
         end,

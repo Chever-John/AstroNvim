@@ -1,0 +1,14 @@
+# Generated local reports (keep tracked snapshots unaffected)
+project-health-report.html
+
+# Temporary and runtime artifacts
+/tmp/
+*.log
+.nvimlog
+luac.out
+
+# Editor and OS files
+.DS_Store
+*.swp
+*.swo
+*~

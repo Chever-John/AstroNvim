@@ -29,15 +29,16 @@ return {
         }
         maps.v[prefix] = {
           function()
-            local is_visual = vim.fn.mode():lower():find "v"
-            if is_visual then -- needed to make visual selection work
-              vim.cmd [[normal! v]]
+            local is_visual = vim.fn.mode():lower():find "v" or vim.fn.mode() == "\22"
+            if is_visual then -- exit charwise, linewise, or blockwise visual mode cleanly
+              local esc = vim.api.nvim_replace_termcodes("<Esc>", true, false, true)
+              vim.api.nvim_feedkeys(esc, "nx", false)
             end
             local grug = require "grug-far"
             local file_path = vim.fn.expand "%:p"
             local file_name = vim.fn.fnamemodify(file_path, ":t");
 
-            (is_visual and grug.with_visual_selection or grug.grug_far) {
+            (is_visual and grug.with_visual_selection or grug.open) {
               prefills = { filesFilter = file_name },
             }
           end,
@@ -59,7 +60,9 @@ return {
   ---@param opts GrugFarOptionsOverride
   -- NOTE: Wrapping opts into a function, because `astrocore` can set vim options
   opts = function(_, opts)
-    if not opts.icons then opts.icons = {} end
+    if not opts.icons then
+      opts.icons = {}
+    end
     opts.icons.enabled = vim.g.icons_enabled
     if not vim.g.icons_enabled then
       opts.resultsSeparatorLineChar = "-"
@@ -95,4 +98,3 @@ return {
     } --[[@as GrugFarOptionsOverride]])
   end,
 }
-

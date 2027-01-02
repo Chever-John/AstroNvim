@@ -1,3 +1,28 @@
+local hl_cache = {}
+local hl_cache_group = vim.api.nvim_create_augroup("statusline_hl_cache", { clear = true })
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = hl_cache_group,
+  callback = function()
+    hl_cache = {}
+  end,
+})
+vim.api.nvim_create_autocmd("User", {
+  group = hl_cache_group,
+  pattern = "AstroColorScheme",
+  callback = function()
+    hl_cache = {}
+  end,
+})
+
+local function get_cached_hlgroup(name)
+  local cached = hl_cache[name]
+  if cached == nil then
+    cached = require("astroui").get_hlgroup(name)
+    hl_cache[name] = cached
+  end
+  return cached
+end
+
 local overseer_tasks_for_status = function(status)
   return {
     condition = function(self)
@@ -14,11 +39,9 @@ local overseer_tasks_for_status = function(status)
       )
     end,
     hl = function()
-      local get_hlgroup = require("astroui").get_hlgroup
-      local fg = get_hlgroup(string.format("Overseer%s", status)).fg
-      if status == "INIT" then fg = get_hlgroup("Normal").fg end
+      local group = status == "INIT" and "Normal" or string.format("Overseer%s", status)
       return {
-        fg = fg,
+        fg = get_cached_hlgroup(group).fg,
       }
     end,
   }
@@ -95,7 +118,9 @@ return {
             -- it's a left element, so use the left separator
             separator = "left",
             -- set the color of the surrounding based on the current mode using astronvim.utils.status module
-            color = function() return { main = status.hl.mode_bg(), right = "blank_bg" } end,
+            color = function()
+              return { main = status.hl.mode_bg(), right = "blank_bg" }
+            end,
           },
           padding = {
             right = 1,
@@ -163,7 +188,9 @@ return {
         },
         {
           -- define a simple component where the provider is just a folder icon
-          condition = function() return package.loaded.overseer end,
+          condition = function()
+            return package.loaded.overseer
+          end,
           init = function(self)
             local tasks = require("overseer.task_list").list_tasks { unique = true }
             local tasks_by_status = require("overseer.util").tbl_group_by(tasks, "status")
@@ -180,7 +207,9 @@ return {
           },
           on_click = {
             name = "overseer_toggle",
-            callback = function() vim.schedule(vim.cmd.OverseerToggle) end,
+            callback = function()
+              vim.schedule(vim.cmd.OverseerToggle)
+            end,
           },
           overseer_tasks_for_status "INIT",
           overseer_tasks_for_status "CANCELED",
@@ -263,4 +292,3 @@ return {
     end,
   },
 }
-

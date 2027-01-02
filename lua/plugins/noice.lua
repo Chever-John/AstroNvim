@@ -22,14 +22,18 @@ return {
         ---@param opts AstroLSPOpts
         opts = function(_, opts)
           -- WARNING: There will be a conflict between this button and the neo-scroll button, and we will determine whether to resolve it based on the situation
-          if not opts.mappings then opts.mappings = require("astrocore").empty_map_table() end
+          if not opts.mappings then
+            opts.mappings = require("astrocore").empty_map_table()
+          end
           local maps = opts.mappings
           if maps then
             if is_available "noice.nvim" then
               local noice_down = function()
                 if not require("noice.lsp").scroll(4) then
                   if vim.fn.mode() ~= "i" then
-                    if is_available "neoscroll.nvim" then require("neoscroll").ctrl_d { duration = 250 } end
+                    if is_available "neoscroll.nvim" then
+                      require("neoscroll").ctrl_d { duration = 250 }
+                    end
                   else
                     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-d>", true, true, true), "n", true)
                   end
@@ -38,7 +42,9 @@ return {
               local noice_up = function()
                 if not require("noice.lsp").scroll(-4) then
                   if vim.fn.mode() ~= "i" then
-                    if is_available "neoscroll.nvim" then require("neoscroll").ctrl_u { duration = 250 } end
+                    if is_available "neoscroll.nvim" then
+                      require("neoscroll").ctrl_u { duration = 250 }
+                    end
                   else
                     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-u>", true, true, true), "n", true)
                   end
@@ -89,7 +95,9 @@ return {
         opts = function(_, opts)
           local noice_opts = require("astrocore").plugin_opts "noice.nvim"
           -- disable the necessary handlers in AstroLSP
-          if not opts.lsp_handlers then opts.lsp_handlers = {} end
+          if not opts.lsp_handlers then
+            opts.lsp_handlers = {}
+          end
           if vim.tbl_get(noice_opts, "lsp", "hover", "enabled") ~= false then
             opts.lsp_handlers["textDocument/hover"] = false
           end
@@ -151,11 +159,6 @@ return {
           { filter = { event = "msg_show", find = "%s已写入" }, opts = { skip = true } },
           { filter = { event = "msg_show", find = ".*行发生改变.*" }, opts = { skip = true } },
           { filter = { event = "msg_show", find = ".*fewer lines" }, opts = { skip = true } },
-          { filter = { event = "msg_show", find = ".*vim.tbl_islist is deprecated.*" }, opts = { skip = true } },
-          {
-            filter = { event = "msg_show", find = '.*Run ":checkhealth vim.deprecated".*' },
-            opts = { skip = true },
-          },
           {
             filter = { event = "msg_show", find = "%-32603: Invalid offset" },
             opts = { skip = true },
@@ -165,4 +168,3 @@ return {
     end,
   },
 }
-

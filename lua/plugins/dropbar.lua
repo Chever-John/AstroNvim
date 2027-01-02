@@ -1,4 +1,4 @@
-local leetcode_root = vim.fs.normalize(vim.fn.stdpath("data") .. "/leetcode") .. "/"
+local leetcode_root = vim.fs.normalize(vim.fn.stdpath "data" .. "/leetcode") .. "/"
 
 local function is_leetcode_buffer(buf)
   local path = vim.fs.normalize(vim.api.nvim_buf_get_name(buf))
@@ -16,8 +16,12 @@ local function leetcode_sources()
 end
 
 local function source_provider(sources)
-  if type(sources) == "function" then return sources end
-  return function() return sources end
+  if type(sources) == "function" then
+    return sources
+  end
+  return function()
+    return sources
+  end
 end
 
 return {
@@ -28,7 +32,9 @@ return {
     local default_sources = source_provider(sources)
     opts.bar = opts.bar or {}
     opts.bar.sources = function(buf, win)
-      if is_leetcode_buffer(buf) then return leetcode_sources() end
+      if is_leetcode_buffer(buf) then
+        return leetcode_sources()
+      end
       return default_sources(buf, win)
     end
   end,

@@ -31,7 +31,7 @@ return {
     end,
   },
   {
-    "stevearc/conform.nvim", 
+    "stevearc/conform.nvim",
     optional = true,
     opts = {
       formatters_by_ft = {
@@ -51,4 +51,3 @@ return {
     },
   },
 }
-

@@ -5,4 +5,3 @@ return {
   lazy = false,
   priority = 99999,
 }
-

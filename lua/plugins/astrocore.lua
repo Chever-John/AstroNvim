@@ -1,5 +1,7 @@
 local function truncate_display(text, max_width)
-  if vim.fn.strdisplaywidth(text) <= max_width then return text end
+  if vim.fn.strdisplaywidth(text) <= max_width then
+    return text
+  end
 
   local result = vim.fn.strcharpart(text, 0, max_width - 1)
   while vim.fn.strdisplaywidth(result) > max_width - 1 do
@@ -97,6 +99,16 @@ return {
             event = "InsertLeave",
             pattern = "*",
             command = "set nopaste",
+          },
+        },
+        goctl_commentstring = {
+          {
+            event = "FileType",
+            pattern = "goctl",
+            desc = "Set commentstring for goctl files",
+            callback = function(args)
+              vim.bo[args.buf].commentstring = "// %s"
+            end,
           },
         },
       },

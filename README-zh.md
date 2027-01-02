@@ -1,65 +1,17 @@
 # NVIM
 
-又爱又恨啊，被我自己之前的版本给坑了，所以这次我决定重新来一遍。
+个人 Neovim 配置仓库，基于 [AstroNvim](https://github.com/AstroNvim/AstroNvim) `v5.2.6`（适配 Neovim `v0.12.x`，关键位置兼容 `v0.10+`）。英文概览见 [README.md](README.md)，外部依赖安装见 [install-dep.md](install-dep.md)。
 
-总结了之前的问题，我过于纠结自己写一套完美的 lua 的 nvim 配置，从而导致很多情况下，没有能够及时跟进，所以我决定尝试使用成熟的 nvim 项目。
+## 当前架构要点
 
-## 实用当前的 neovim 的版本
+- **补全引擎**：通过 `astrocommunity.completion.nvim-cmp` 统一使用 `hrsh7th/nvim-cmp` + `LuaSnip`（已移除 `blink.cmp`）。
+- **格式化与静态检查**：使用 `stevearc/conform.nvim` 与 `mfussenegger/nvim-lint` 组合（不再使用 `none-ls.nvim` / `mason-null-ls.nvim`）。
+- **语言包**：位于 `lua/plugins/pack-*.lua`（Go 详见 [docs/langs/pack-go.md](docs/langs/pack-go.md)）。
+- **注释快捷键**：Neovim `0.11+` 上 AstroNvim 默认禁用 `Comment.nvim`，改用内置 `gc`/`gcc`；`<C-_>` 映射已迁移至 `lua/mapping.lua`，`goctl` 的 `commentstring` 在 `lua/plugins/astrocore.lua` 设置。
+- **启动与懒加载优化**：未激活主题（`catppuccin` / `tokyonight`）、`yanky.nvim`、`nvim-dap-ui`、`overseer.nvim`、`render-markdown.nvim`、`vim-maketable` 等均已收敛为按需加载；`statusline.lua` 对 `get_hlgroup` 增加缓存并在 `ColorScheme` / `User AstroColorScheme` 时失效。
+- **质量与 CI**：仓库内置 `stylua.toml`、`selene.toml` 与 `.github/workflows/ci.yml`，覆盖 `selene`、`stylua --check`、JSON/JSONC 校验、冲突标记检查以及 Neovim headless `loadfile` 语法冒烟校验。
 
-我决定尝试：
-
-1. [AstroNvim](https://docs.astronvim.com/);
-2. [InsisVim](https://github.com/nshen/InsisVim)
-
-目前先搞这两个，让我们开始吧！
-
-### AstroNvim
-
-一切根据官网配置，目前我搞了一套配置在这个文件当前目录下的 `astronvim` 文件夹中。
-
-#### 安装
-
-首先复制配置，命令如下：
-
-```shell
-mv ~/.config/nvim ~/.config/nvim.bak
-```
-
-清理 neovim 的文件夹，命令如下：
-
-```shell
-mv ~/.local/share/nvim ~/.local/share/nvim.bak
-mv ~/.local/state/nvim ~/.local/state/nvim.bak
-mv ~/.cache/nvim ~/.cache/nvim.bak
-```
-
-clone 项目，当然我已经提前复制到我的 dotfiles 项目中了。命令如下：
-
-```shell
-git clone --depth 1 https://github.com/AstroNvim/template ~/.config/nvim
-rm -rf ~/.config/nvim/.git
-nvim
-```
-
-当然，我自己在 dotfiles 中也有，可以使用命令如下：
-
-```shell
-ln -s ~/.dotfiles/nvim/InsisVim ~/.config/nvim
-```
-
-### InsisVim
-
-这个项目，我选择 fork 了 [原项目](https://github.com/nshen/InsisVim)。然后作为本项目的 submodule。
-
-本项目在整个 dotfiles 的目录为 `nvim/InsisVim`。
-
-#### 安装
-
-首先复制配置，命令如下：
-
-```shell
-ln -s ~/.dotfiles/nvim/InsisVim ~/.config/nvim
-```
+> **注**：当前仍保留 `nvim-treesitter` `master` 分支与 `"williamboman/mason.nvim"` 引用名，以匹配 AstroNvim `v5.2.6` 核心依赖。
 
 ## 我的 lsp
 
@@ -239,66 +191,19 @@ Client 专注于显示样式实现， Server 负责提供语言支持，包括�
 
 ### 我的 lua
 
-我的配置很有意思，如下：
+当前配置以 [lua/plugins/pack-lua.lua](lua/plugins/pack-lua.lua) 为准，核心组件包括：
 
-```lua
-local utils = require "astrocore"
+- LSP：`lua_ls`（启用 inlay hints，关闭 `arrayIndex` 提示）
+- Treesitter：`lua`、`luap`
+- Mason 工具：`lua-language-server`、`stylua`、`selene`
+- 格式化：`conform.nvim`（`stylua`）
+- 静态检查：`nvim-lint`（`selene`，仅在向上查找到 `selene.toml` 时触发）
 
-local function selene_configured(path)
-  return #vim.fs.find("selene.toml", { path = path, upward = true, type = "file" }) > 0
-end
+本地检查命令（与 `.github/workflows/ci.yml` 保持一致）：
 
----@type LazySpec
-return {
-  {
-    "AstroNvim/astrolsp",
-    ---@type AstroLSPOpts
-    opts = {
-      ---@diagnostic disable: missing-fields
-      config = {
-        lua_ls = { settings = { Lua = { hint = { enable = true, arrayIndex = "Disable" } } } },
-      },
-    },
-  },
-  {
-    "nvim-treesitter/nvim-treesitter",
-    optional = true,
-    opts = function(_, opts)
-      if opts.ensure_installed ~= "all" then
-        opts.ensure_installed = utils.list_insert_unique(opts.ensure_installed, { "lua", "luap" })
-      end
-    end,
-  },
-  {
-    "WhoIsSethDaniel/mason-tool-installer.nvim",
-    optional = true,
-    opts = function(_, opts)
-      opts.ensure_installed =
-        require("astrocore").list_insert_unique(opts.ensure_installed, { "lua-language-server", "stylua", "selene" })
-    end,
-  },
-  {
-    "stevearc/conform.nvim",
-    optional = true,
-    opts = {
-      formatters_by_ft = {
-        lua = { "stylua" },
-      },
-    },
-  },
-  {
-    "mfussenegger/nvim-lint",
-    optional = true,
-    opts = {
-      linters_by_ft = {
-        lua = { "selene" },
-      },
-      linters = {
-        selene = { condition = function(ctx) return selene_configured(ctx.filename) end },
-      },
-    },
-  },
-}
+```shell
+selene init.lua lua/
+stylua --check init.lua lua/
 ```
 
 #### 代码静态分析工具：Selene
@@ -319,7 +224,9 @@ Selene 是一个用 Rust 编写的快速、现代的 Lua 代码静态分析工�
 
 记录一下有用的插件
 
-### mason-null-ls 组件
+### mason-null-ls 组件（历史记录，已迁移）
+
+> **注意**：当前仓库已禁用并移除 `none-ls.nvim`，格式化与静态检查分别由 `stevearc/conform.nvim` 与 `mfussenegger/nvim-lint` 承担；以下说明仅作历史参考。
 
 `mason-null-ls.nvim` 的作用是**桥接 `mason.nvim` 和 `null-ls.nvim` (或者它的继任者 none-ls.nvim)**，简化在 Neovim 中使用这两个插件的过程。它利用 `mason.nvim` 管理和安装 LSP 服务器、linter 和 formatter，然后自动将这些工具配置到 `null-ls.nvim` 中，从而实现开箱即用的代码诊断、格式化和补全功能。
 
@@ -372,9 +279,7 @@ Selene 是一个用 Rust 编写的快速、现代的 Lua 代码静态分析工�
 
 ### render-markdown 组件
 
-最初遇到的问题是 latex2text 没有安装，我使用了如下方案。
-
-需要 LaTeX 支持，`render-markdown.nvim` 实际上依赖的是 Python 包 `pylatexenc`，可以通过以下方式安装：
+早期使用 `pylatexenc`（`latex2text`）渲染 LaTeX 公式。当前 `lua/plugins/pack-markdown.lua` 已改为按 `ft` 懒加载（移除多余的 `event = "VeryLazy"`），并将 `latex.executable` 指向 `vim.fn.expand "~/.local/bin/latexencode"`：
 
 ```shell
 # 使用 pipx 安装 (推荐，避免污染系统 Python)
@@ -386,35 +291,20 @@ source ~/.local/share/nvim/latex-env/bin/activate
 pip install pylatexenc
 ```
 
-然后需要确保 Neovim 能够找到这个包：
+当前仓库实际配置（见 [lua/plugins/pack-markdown.lua](lua/plugins/pack-markdown.lua)）：
 
 ```lua
--- 在你的 Neovim 配置中
-require('render-markdown').setup({
-  latex = {
-    enabled = true,
-    -- 如果需要，指定 pylatexenc 的路径
-    -- executable = vim.fn.expand('~/.local/bin/pylatexenc')
-  }
-})
-```
-
-实际上在这个项目中，我的配置如下：
-
-```
 {
   "MeanderingProgrammer/render-markdown.nvim",
   ft = { "markdown", "markdown.mdx" },
-  event = "VeryLazy",
   opts = {
     bullet = {
       right_pad = 1,
     },
     latex = {
       enabled = true,
-      -- 如果需要，指定 pylatexenc 的路径
-      -- executable = vim.fn.expand('~/.local/bin/pylatexenc')
-    }
+      executable = vim.fn.expand "~/.local/bin/latexencode",
+    },
   },
   dependencies = { "nvim-treesitter/nvim-treesitter", "echasnovski/mini.nvim" },
 },
