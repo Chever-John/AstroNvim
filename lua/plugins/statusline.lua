@@ -212,7 +212,9 @@ return {
               -- we only want filename to be used and we can change the fname
               -- function to get the current working directory name
               filename = {
-                fname = function(nr) return vim.fn.getcwd(nr) end,
+                fname = function()
+                  return vim.fn.getcwd(0)
+                end,
                 padding = { left = 1, right = 1 },
               },
               -- disable all other elements of the file_info component

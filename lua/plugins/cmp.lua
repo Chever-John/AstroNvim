@@ -5,7 +5,9 @@ local function tailwind(entry, item)
   if color and type(color) == "string" and color:match "^#%x%x%x%x%x%x$" then
     local hl = "hex-" .. color:sub(2)
 
-    if #vim.api.nvim_get_hl(0, { name = hl }) == 0 then vim.api.nvim_set_hl(0, hl, { fg = color }) end
+    if next(vim.api.nvim_get_hl(0, { name = hl })) == nil then
+      vim.api.nvim_set_hl(0, hl, { fg = color })
+    end
 
     item.kind = " 󱓻 "
     item.kind_hl_group = hl
@@ -67,6 +69,54 @@ local function mapping()
   }
 end
 
+local function cmdline_mapping()
+  local cmp = require "cmp"
+  return {
+    ["<C-K>"] = cmp.mapping(function()
+      if cmp.visible() then
+        cmp.select_prev_item { behavior = cmp.SelectBehavior.Select }
+      else
+        cmp.complete()
+      end
+    end, { "c" }),
+    ["<C-J>"] = cmp.mapping(function()
+      if cmp.visible() then
+        cmp.select_next_item { behavior = cmp.SelectBehavior.Select }
+      else
+        cmp.complete()
+      end
+    end, { "c" }),
+    ["<C-P>"] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_prev_item { behavior = cmp.SelectBehavior.Select }
+      else
+        fallback()
+      end
+    end, { "c" }),
+    ["<C-N>"] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_next_item { behavior = cmp.SelectBehavior.Select }
+      else
+        fallback()
+      end
+    end, { "c" }),
+    ["<Tab>"] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.confirm { select = true }
+      else
+        fallback()
+      end
+    end, { "c" }),
+    ["<S-Tab>"] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_prev_item { behavior = cmp.SelectBehavior.Select }
+      else
+        fallback()
+      end
+    end, { "c" }),
+  }
+end
+
 ---@type LazySpec
 return {
   "hrsh7th/nvim-cmp",
@@ -76,17 +126,18 @@ return {
       keys = { ":", "/", "?" }, -- lazy load cmp on more keys along with insert mode
       opts = function()
         local cmp = require "cmp"
-        return {
-          {
-            type = "/",
-            mapping = mapping(),
-            sources = {
-              { name = "buffer" },
-            },
+        local search_opts = {
+          mapping = cmdline_mapping(),
+          sources = {
+            { name = "buffer" },
           },
+        }
+        return {
+          vim.tbl_extend("force", { type = "/" }, search_opts),
+          vim.tbl_extend("force", { type = "?" }, search_opts),
           {
             type = ":",
-            mapping = mapping(),
+            mapping = cmdline_mapping(),
             sources = cmp.config.sources({
               { name = "path" },
             }, {
@@ -138,10 +189,14 @@ return {
             end
           end
 
-          local icon, hl, _ = require("mini.icons").get("lsp", item.kind or "")
-          item.abbr = item.abbr
-          item.kind = " " .. icon .. " "
-          item.kind_hl_group = hl
+          local mini_icons_ok, mini_icons = pcall(require, "mini.icons")
+          if mini_icons_ok then
+            local icon, hl = mini_icons.get("lsp", item.kind or "")
+            if icon then
+              item.kind = " " .. icon .. " "
+              item.kind_hl_group = hl
+            end
+          end
           tailwind(entry, item)
 
           return item

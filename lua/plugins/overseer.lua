@@ -1,5 +1,20 @@
 return {
   "stevearc/overseer.nvim",
+  cmd = {
+    "OverseerOpen",
+    "OverseerClose",
+    "OverseerToggle",
+    "OverseerSaveBundle",
+    "OverseerLoadBundle",
+    "OverseerDeleteBundle",
+    "OverseerRunCmd",
+    "OverseerRun",
+    "OverseerInfo",
+    "OverseerBuild",
+    "OverseerQuickAction",
+    "OverseerTaskAction",
+    "OverseerClearCache",
+  },
   ---@param opts overseer.Config
   opts = function(_, opts)
     local astrocore = require "astrocore"
@@ -65,6 +80,16 @@ return {
         maps.n[prefix .. "q"] = { "<Cmd>OverseerQuickAction<CR>", desc = "Quick Action" }
         maps.n[prefix .. "a"] = { "<Cmd>OverseerTaskAction<CR>", desc = "Task Action" }
         maps.n[prefix .. "i"] = { "<Cmd>OverseerInfo<CR>", desc = "Overseer Info" }
+      end,
+    },
+  },
+  specs = {
+    {
+      "mfussenegger/nvim-dap",
+      optional = true,
+      opts = function()
+        -- Ensure overseer dap = true listeners (preLaunchTask/postDebugTask) load when DAP starts
+        require("lazy").load { plugins = { "overseer.nvim" } }
       end,
     },
   },
