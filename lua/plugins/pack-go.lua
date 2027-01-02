@@ -3,7 +3,25 @@ local set_mappings = require("astrocore").set_mappings
 
 local leetcode_root = vim.fs.normalize(vim.fn.stdpath "data" .. "/leetcode")
 
-local function set_leetcode_gopls(config, root_dir)
+local function params_root_dir(params)
+  if not params then
+    return nil
+  end
+  if params.rootPath and params.rootPath ~= "" then
+    return params.rootPath
+  end
+  if params.rootUri and params.rootUri ~= "" then
+    return vim.uri_to_fname(params.rootUri)
+  end
+  local ws = params.workspaceFolders
+  if ws and ws[1] and ws[1].uri then
+    return vim.uri_to_fname(ws[1].uri)
+  end
+  return nil
+end
+
+local function set_leetcode_gopls(params, config)
+  local root_dir = params_root_dir(params)
   if not root_dir or vim.fs.normalize(root_dir) ~= leetcode_root then
     return
   end
@@ -53,6 +71,9 @@ return {
     ---@type AstroCoreOpts
     opts = {
       filetypes = { extension = { api = "goctl" } },
+      treesitter = {
+        ensure_installed = { "go", "gomod", "gosum", "gowork" },
+      },
       autocmds = {
         go_indent = {
           {
@@ -64,6 +85,17 @@ return {
               vim.bo[args.buf].shiftwidth = 4
               vim.bo[args.buf].softtabstop = 4
               vim.bo[args.buf].expandtab = false
+            end,
+          },
+        },
+        pack_go_brackets = {
+          {
+            event = "FileType",
+            pattern = "go",
+            desc = "Auto-pair Go brackets/braces on enter",
+            callback = function(args)
+              vim.keymap.set("i", "[<CR>", "[<CR>]<ESC>O", { buffer = args.buf, silent = true })
+              vim.keymap.set("i", "{<CR>", "{<CR>}<ESC>O", { buffer = args.buf, silent = true })
             end,
           },
         },
@@ -86,7 +118,7 @@ return {
       ---@diagnostic disable: missing-fields
       config = {
         gopls = {
-          on_new_config = set_leetcode_gopls,
+          before_init = set_leetcode_gopls,
           on_attach = function(client, _)
             -- 下面这行代码创建了一个自动命令，该自动命令会在终端打开、终端关闭或进入缓冲区时触发。
             local dap_repl_group = vim.api.nvim_create_augroup("pack_go_dap_repl", { clear = true })
@@ -181,58 +213,6 @@ return {
       },
     },
   },
-  -- Golang support
-  -- I am tring to config the nvim-treesitter plugin with specific enhancements for Go Development in Neovim.
-  {
-    "nvim-treesitter/nvim-treesitter",
-    -- optional: Plugin won't couse errors if not installed
-    optional = true,
-    opts = function(_, opts)
-      -- Configuration login here
-      --
-      -- This section ensures that all Go-related parsers are installed:
-      -- `go`: Main Go language parser;
-      -- `gomod`: Parser for go.mod files;
-      -- `gosum`: Parser for go.sum files;
-      -- `gowork`: Parser for go.work files;
-      if opts.ensure_installed ~= "all" then
-        opts.ensure_installed =
-          require("astrocore").list_insert_unique(opts.ensure_installed, { "go", "gomod", "gosum", "gowork" })
-      end
-
-      -- treesitter indentation Configuration
-      -- This:
-      -- 1. Ensures the indent table exists;
-      -- 2. Enables treesitter indentation globally;
-      -- 3. Makes sure Go isn't in the list of languages with disabled indentation.
-      opts.indent = opts.indent or {}
-      opts.indent.enable = true
-      -- The `vim.tbl_filter` function creates a new table containing only elems where the callback returns true - effectively removing "go" from the disable list if it exists.
-      if opts.indent.disable then
-        opts.indent.disable = vim.tbl_filter(function(lang)
-          return lang ~= "go"
-        end, opts.indent.disable)
-      end
-
-      -- Auto Bracket Handing for Go
-      -- This creates an autocommand that triggers when editing Go files to set up two helpful key mappings:
-      -- 1. When you type [ and press Enter in insert mode:
-      --		1.1 It will insert [ and ] on separate lines;
-      --		1.2 Place your cursor on a new line between the Brackets
-      -- 2. When you type { and press Enter in insert mode:
-      --		2.1It will insert { and } on separate lines
-      --		2.2 Place your cursor on a new line between the braces
-      local go_brackets_group = vim.api.nvim_create_augroup("pack_go_brackets", { clear = true })
-      vim.api.nvim_create_autocmd("FileType", {
-        group = go_brackets_group,
-        pattern = "go",
-        callback = function()
-          vim.keymap.set("i", "[<CR>", "[<CR>]<ESC>O", { buffer = true, silent = true })
-          vim.keymap.set("i", "{<CR>", "{<CR>}<ESC>O", { buffer = true, silent = true })
-        end,
-      })
-    end,
-  },
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     optional = true,
@@ -278,7 +258,7 @@ return {
     dependencies = {
       "nvim-lua/plenary.nvim",
       "nvim-treesitter/nvim-treesitter",
-      { "williamboman/mason.nvim", optional = true }, -- by default use Mason for go dependencies
+      { "mason-org/mason.nvim", optional = true }, -- by default use Mason for go dependencies
     },
     opts = {},
   },

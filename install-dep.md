@@ -9,7 +9,7 @@ checkhealth 可以看到有很多告警。
 macOS 上无需 `xdg-open`（系统自带 `open`），可通过 Homebrew 一次性安装核心依赖：
 
 ```shell
-brew install neovim ripgrep lazygit gdu bottom fd
+brew install neovim ripgrep lazygit gdu bottom fd tree-sitter-cli
 ```
 
 可选工具（按需安装）：
@@ -17,6 +17,9 @@ brew install neovim ripgrep lazygit gdu bottom fd
 ```shell
 # Lua 静态检查与格式化（与 CI 一致）
 brew install selene stylua
+
+# Treesitter CLI（如未通过 Homebrew 安装，也可通过 Mason 自动安装 `tree-sitter-cli`）
+# brew install tree-sitter-cli
 
 # 输入法自动切换（配合 im-select）
 brew tap laishulu/homebrew

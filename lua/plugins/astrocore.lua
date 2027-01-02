@@ -31,8 +31,6 @@ end
 ---@type LazySpec
 return {
   "AstroNvim/astrocore",
-  version = false,
-  tag = "v2",
   ---@type AstroCoreOpts
   ---@diagnostic disable-next-line: assign-type-mismatch
   opts = function(_, opts)

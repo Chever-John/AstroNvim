@@ -5,7 +5,7 @@ return {
   --- The event = "User AstroFile" ensures `nvim-lint` loads only after the AstroNvim file is loaded, optimizing startup time.
   event = "User AstroFile",
   --- specifies mason.nvim as a dependency for managing LSP servers and linters.
-  dependencies = { "williamboman/mason.nvim" },
+  dependencies = { "mason-org/mason.nvim" },
   specs = {
     {
       -- `nvim-lint` just check code and does not know when can be called in the AstroNvim.
