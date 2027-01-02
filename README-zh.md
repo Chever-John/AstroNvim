@@ -4,7 +4,7 @@
 
 ## 当前架构要点
 
-- **补全引擎**：通过 `astrocommunity.completion.nvim-cmp` 统一使用 `hrsh7th/nvim-cmp` + `LuaSnip`（已移除 `blink.cmp`）。
+- **补全引擎**：使用 AstroNvim v7 内置的 `saghen/blink.cmp`（`v1.x`）+ `LuaSnip` 预设（见 `lua/plugins/blink.lua`）；已移除 `astrocommunity.completion.nvim-cmp` 与 `nvim-cmp` 系列插件（`cmp-dap` 由 AstroNvim v7 核心通过 `blink.compat` 保留）。
 - **Treesitter**：已迁移至 `nvim-treesitter` `main` 分支并由 `AstroCore`（`opts.treesitter`）统一管理，彻底移除旧 Neovim 0.12 `TSNode[]` 兼容 shim；需安装 `tree-sitter-cli`（已加入 `mason-tool-installer`）。
 - **Mason 与 LSP**：已升级至 `mason-org/mason.nvim` v2 / `mason-lspconfig.nvim` v2；`AstroLSP` v5 直接对接原生 `vim.lsp.config`，`gopls`/`jsonls`/`yamlls` 已改用 `before_init`。
 - **通知、Blame 与缩进**：通知收敛至 `snacks.notifier`（`level = WARN`），缩进收敛至内置 `guess-indent.nvim`（Go 四格硬 Tab 保留在 `pack-go.lua`），`git-blame.nvim` 默认关闭并按 `:GitBlame*` 命令懒加载。
