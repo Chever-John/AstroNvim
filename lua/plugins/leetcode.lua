@@ -166,18 +166,14 @@ return {
     { "MunifTanjim/nui.nvim" },
 
     -- optional
-    { "rcarriga/nvim-notify", optional = true },
     { "nvim-tree/nvim-web-devicons", optional = true },
   },
   specs = {
     {
-      "nvim-treesitter/nvim-treesitter",
-      optional = true,
-      opts = function(_, opts)
-        if opts.ensure_installed ~= "all" then
-          opts.ensure_installed = require("astrocore").list_insert_unique(opts.ensure_installed, { "html" })
-        end
-      end,
+      "AstroNvim/astrocore",
+      opts = {
+        treesitter = { ensure_installed = { "html" } },
+      },
     },
     {
       "AstroNvim/astrocore",

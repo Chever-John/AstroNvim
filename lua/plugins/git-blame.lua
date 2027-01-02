@@ -3,7 +3,9 @@ local prefix_git_blame = "<Leader>g"
 ---@type LazySpec
 return {
   "f-person/git-blame.nvim",
-  event = "User AstroGitFile",
+  init = function()
+    vim.g.gitblame_enabled = 0
+  end,
   specs = {
     {
       "AstroNvim/astrocore",
@@ -44,6 +46,7 @@ return {
   cmd = {
     "GitBlameToggle",
     "GitBlameEnable",
+    "GitBlameDisable",
     "GitBlameOpenCommitURL",
     "GitBlameCopyCommitURL",
     "GitBlameOpenFileURL",
@@ -51,7 +54,7 @@ return {
     "GitBlameCopySHA",
   },
   opts = {
-    enabled = true,
+    enabled = false,
     date_format = "%r",
     message_template = "  <author> 󰔠 <date> 󰈚 <summary>  <sha>",
     message_when_not_committed = "  Not Committed Yet",

@@ -75,7 +75,7 @@ return {
     },
   },
   dependencies = {
-    { "williamboman/mason.nvim", optional = true },
+    { "mason-org/mason.nvim", optional = true },
   },
   opts = {
     default_format_opts = { lsp_format = "fallback" },

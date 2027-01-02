@@ -38,6 +38,7 @@ return {
     "AstroNvim/astrocore",
     ---@type AstroCoreOpts
     opts = {
+      treesitter = { ensure_installed = { "sql" } },
       autocmds = {
         auto_create_sqlfluff_config_file = {
           {
@@ -58,15 +59,6 @@ return {
         },
       },
     },
-  },
-  {
-    "nvim-treesitter/nvim-treesitter",
-    optional = true,
-    opts = function(_, opts)
-      if opts.ensure_installed ~= "all" then
-        opts.ensure_installed = astrocore.list_insert_unique(opts.ensure_installed, { "sql" })
-      end
-    end,
   },
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
