@@ -10,7 +10,7 @@
 
 ---@type LazySpec
 return {
-  -- Luasnip use following address to 
+  -- Luasnip use following address to
   "L3MON4D3/LuaSnip",
   config = function(plugin, opts)
     local luasnip = require "luasnip"
@@ -27,7 +27,9 @@ return {
         end
       end
 
-      if removed then luasnip.clean_invalidated { inv_limit = 0 } end
+      if removed then
+        luasnip.clean_invalidated { inv_limit = 0 }
+      end
     end
 
     vim.api.nvim_create_autocmd("User", {

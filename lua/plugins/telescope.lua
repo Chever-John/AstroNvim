@@ -14,7 +14,9 @@ return {
         --- 使用一个函数来修改其选项。
         ---
         --- 如果 mappings 不存在，那么就创建一个新的空表。为了防止在 mappings 表不存在时出现错误。
-        if not opts.mappings then opts.mappings = require("astrocore").empty_map_table() end
+        if not opts.mappings then
+          opts.mappings = require("astrocore").empty_map_table()
+        end
         local maps = opts.mappings
         if maps then
           -- telescope plugin mappings
@@ -86,4 +88,3 @@ return {
     })
   end,
 }
-

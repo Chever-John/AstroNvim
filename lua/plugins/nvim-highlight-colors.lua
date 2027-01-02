@@ -10,4 +10,3 @@ return {
     enable_tailwind = false,
   },
 }
-

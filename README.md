@@ -1,22 +1,27 @@
-# AstroNvim Template
+# Chever-John AstroNvim
 
-A template for getting started with [AstroNvim](https://github.com/AstroNvim/AstroNvim)
+Personal Neovim configuration built on [AstroNvim](https://github.com/AstroNvim/AstroNvim) `v5.2.6`, targeting Neovim `v0.12.x` (`v0.10+` compatibility guarded where applicable).
 
-## Langs
+For Chinese notes and troubleshooting, see [README-zh.md](README-zh.md).
 
-There are some langs I used as following:
+## Architecture Overview
 
-- [pack-go](docs/langs/pack-go.md)
+1. **Bootstrap & Plugin Manager**: `init.lua` → `lua/lazy_setup.lua` (`lazy.nvim` + AstroNvim `v5`)
+2. **Community Presets**: `lua/community.lua` (`nvim-cmp`, `auto-session-restore`, `leetcode-nvim`, `nvcheatsheet-nvim`, `nvim-lsp-file-operations`)
+3. **Core & Mappings**: `lua/mapping.lua`, `lua/utils.lua`, `lua/ui.lua`, `lua/plugins/astrocore.lua`, `lua/plugins/astrolsp.lua`, `lua/plugins/astroui.lua`
+4. **Completion, Formatting & Linting**: `nvim-cmp` + `LuaSnip` (`snippets/`), `conform.nvim`, `nvim-lint` (replaces `none-ls.nvim` / `mason-null-ls.nvim`)
+5. **UI & Workflow**: `oldworld` active theme (`catppuccin`/`tokyonight` lazy-loaded), `heirline` statusline with cached highlight lookups, `nvim-highlight-colors`, `neo-tree`, `telescope`, `diffview`, `noice`, `overseer`, `nvim-dap`
+6. **Language Packs**: `lua/plugins/pack-*.lua` covering Bash, Docker, Git, Go, JSON, Lua, Markdown, Proto, Python, SQL, TOML, Vue, XML, YAML
+7. **Post-Setup**: `lua/polish.lua` (custom filetypes such as `mdx`, `qmd`, `jsonc`, `gotmpl`, `.env.*`)
 
-## 🛠️ Installation
+## Installation
 
-### Install Neovim
+### 1. Install Neovim and system tools
 
-Plz must follow the official ways, [link](https://github.com/neovim/neovim/blob/master/INSTALL.md#linux).
+Install Neovim `v0.12.x` via Homebrew (macOS) or the [official instructions](https://github.com/neovim/neovim/blob/master/INSTALL.md#linux).
+See [install-dep.md](install-dep.md) for optional CLI tools (`ripgrep`, `lazygit`, `gdu`, `bottom`, etc.).
 
-![image-20250312165005396](assets/image-20250312165005396.png)
-
-### Make a backup of your current nvim and shared folder
+### 2. Back up any existing configuration
 
 ```shell
 mv ~/.config/nvim ~/.config/nvim.bak
@@ -25,22 +30,34 @@ mv ~/.local/state/nvim ~/.local/state/nvim.bak
 mv ~/.cache/nvim ~/.cache/nvim.bak
 ```
 
-### Create a new user repository from this template
-
-Press the "Use this template" button above to create a new repository
-to store your user configuration.
-
-You can also just clone this repository directly if you do not want to
-track your user configuration in GitHub.
-
-### Clone the repository
+### 3. Clone and launch
 
 ```shell
-git clone git@github.com:Chever-John/AstroNvim.git ~/.config/nvim
-```
-
-### Start Neovim
-
-```shell
+git clone https://github.com/Chever-John/AstroNvim.git ~/.config/nvim
 nvim
 ```
+
+## Language Packs
+
+- [pack-go](docs/langs/pack-go.md)
+- Other packs live under `lua/plugins/pack-*.lua` (`bash`, `docker`, `git`, `json`, `lua`, `markdown`, `proto`, `python`, `sql`, `toml`, `vue`, `xml`, `yaml`).
+
+## Checks & CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on `push` to `main` and on all `pull_request`s:
+
+```shell
+selene init.lua lua/
+stylua --check init.lua lua/
+python3 -m json.tool lazy-lock.json >/dev/null
+```
+
+It also validates `snippets/**/*.json` (strict JSON), `.vscode/*.json` (JSONC with comments stripped), conflict markers, and Neovim headless `loadfile` syntax across all Lua files.
+
+## Maintenance Notes
+
+- `nvim-cmp` is the sole completion engine; `blink.cmp` is disabled/removed from `lazy-lock.json`.
+- `nvim-treesitter` remains on the `master` branch (`main = "nvim-treesitter.configs"`) until AstroNvim migrates cleanly.
+- `"williamboman/mason.nvim"` is kept to match AstroNvim `v5.2.6` core plugin specs.
+- On Neovim `0.11+`, commenting uses built-in `gc`/`gcc` (`Comment.nvim` is disabled by AstroNvim core); `<C-_>` is mapped in `lua/mapping.lua`.
+- See [AGENTS.md](AGENTS.md) for repository conventions and local validation commands.

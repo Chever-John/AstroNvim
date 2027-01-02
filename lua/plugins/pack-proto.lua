@@ -33,7 +33,9 @@ local function buf_lint()
   local project_config = vim.fn.getcwd() .. "/buf.yaml"
   local system_config = vim.fn.stdpath "config" .. "/buf.yaml"
   local config = vim.fn.filereadable(project_config) == 1 and project_config or system_config
-  if vim.fn.filereadable(config) == 1 then vim.list_extend(linter.args, { "--config", config }) end
+  if vim.fn.filereadable(config) == 1 then
+    vim.list_extend(linter.args, { "--config", config })
+  end
   return linter
 end
 
@@ -59,13 +61,17 @@ return {
                     if not utils.file_exists(buf_path) then
                       local confirm =
                         vim.fn.confirm("File `buf.yaml` Not Exist, Create it?", "&Yes\n&No", 1, "Question")
-                      if confirm == 1 then create_buf_config_file() end
+                      if confirm == 1 then
+                        create_buf_config_file()
+                      end
                     end
 
                     if not utils.file_exists(buf_gen_path) then
                       local confirm =
                         vim.fn.confirm("File `buf.gen.yaml` Not Exist, Create it?", "&Yes\n&No", 1, "Question")
-                      if confirm == 1 then create_buf_gen_config_file() end
+                      if confirm == 1 then
+                        create_buf_gen_config_file()
+                      end
                     end
                   end,
                   desc = "Create Buf Config File",
@@ -125,4 +131,3 @@ return {
     },
   },
 }
-

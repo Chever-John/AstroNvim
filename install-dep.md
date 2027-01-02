@@ -4,7 +4,35 @@ checkhealth 可以看到有很多告警。
 
 ![image-20250312171601926](assets/install-dep/image-20250312171601926.png)
 
-## 安装 xdg-open
+## macOS (Homebrew)
+
+macOS 上无需 `xdg-open`（系统自带 `open`），可通过 Homebrew 一次性安装核心依赖：
+
+```shell
+brew install neovim ripgrep lazygit gdu bottom fd
+```
+
+可选工具（按需安装）：
+
+```shell
+# Lua 静态检查与格式化（与 CI 一致）
+brew install selene stylua
+
+# 输入法自动切换（配合 im-select）
+brew tap laishulu/homebrew
+brew install macism
+
+# Markdown LaTeX 渲染支持
+pipx install pylatexenc
+```
+
+安装完成后可运行 `nvim +checkhealth +qa` 或在 Neovim 内执行 `:checkhealth` 核验。
+
+---
+
+## Ubuntu / Linux
+
+### 安装 xdg-open
 
 `xdg-open` 是 Ubuntu 中用于打开文件的系统命令，属于 `xdg-utils` 包。该命令在使用 Neovim 的 `gx` 映射打开文件/URL 时非常有用。
 

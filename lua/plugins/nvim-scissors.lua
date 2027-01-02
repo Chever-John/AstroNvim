@@ -6,13 +6,17 @@ return {
   keys = {
     {
       "<Leader>sa",
-      function() require("scissors").addNewSnippet() end,
+      function()
+        require("scissors").addNewSnippet()
+      end,
       mode = { "n", "x" },
       desc = "Snippet: Add",
     },
     {
       "<Leader>se",
-      function() require("scissors").editSnippet() end,
+      function()
+        require("scissors").editSnippet()
+      end,
       desc = "Snippet: Edit",
     },
   },

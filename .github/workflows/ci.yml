@@ -1,0 +1,189 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      SELENE_VERSION: "0.28.0"
+      STYLUA_VERSION: "v2.1.0"
+      NVIM_VERSION: "v0.12.5"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install selene, stylua, and Neovim
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+          curl -fsSL "https://github.com/Kampfkarren/selene/releases/download/${SELENE_VERSION}/selene-${SELENE_VERSION}-linux.zip" -o /tmp/selene.zip
+          unzip -q -o /tmp/selene.zip selene -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/selene"
+
+          curl -fsSL "https://github.com/JohnnyMorganz/StyLua/releases/download/${STYLUA_VERSION}/stylua-linux-x86_64.zip" -o /tmp/stylua.zip
+          unzip -q -o /tmp/stylua.zip stylua -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/stylua"
+
+          curl -fsSL "https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-linux-x86_64.tar.gz" -o /tmp/nvim.tar.gz
+          sudo tar -C /opt -xzf /tmp/nvim.tar.gz
+          sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
+
+          selene --version
+          stylua --version
+          nvim --version | head -n 1
+
+      - name: Check conflict markers
+        run: |
+          if git --no-pager grep -nI -E '^(<<<<<<<|=======|>>>>>>>)' -- '*.lua' '*.md' '*.toml' '*.yml' '*.yaml' '*.json'; then
+            echo "Conflict markers detected" >&2
+            exit 1
+          fi
+
+      - name: Run selene
+        run: selene init.lua lua/
+
+      - name: Run stylua check
+        run: stylua --check init.lua lua/
+
+      - name: Validate JSON and JSONC files
+        run: |
+          python3 - <<'PY'
+          import glob
+          import json
+          import pathlib
+          import sys
+
+          def strip_jsonc(text: str) -> str:
+              out = []
+              i = 0
+              n = len(text)
+              in_string = False
+              escape = False
+              while i < n:
+                  ch = text[i]
+                  nxt = text[i + 1] if i + 1 < n else ""
+                  if in_string:
+                      out.append(ch)
+                      if escape:
+                          escape = False
+                      elif ch == "\\":
+                          escape = True
+                      elif ch == '"':
+                          in_string = False
+                      i += 1
+                      continue
+                  if ch == '"':
+                      in_string = True
+                      out.append(ch)
+                      i += 1
+                  elif ch == "/" and nxt == "/":
+                      i += 2
+                      while i < n and text[i] != "\n":
+                          i += 1
+                  elif ch == "/" and nxt == "*":
+                      i += 2
+                      while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
+                          if text[i] == "\n":
+                              out.append("\n")
+                          i += 1
+                      i += 2
+                  else:
+                      out.append(ch)
+                      i += 1
+              # Remove trailing commas outside strings safely.
+              res = []
+              j = 0
+              m = len(out)
+              in_str = False
+              esc = False
+              while j < m:
+                  c = out[j]
+                  if in_str:
+                      res.append(c)
+                      if esc:
+                          esc = False
+                      elif c == "\\":
+                          esc = True
+                      elif c == '"':
+                          in_str = False
+                      j += 1
+                      continue
+                  if c == '"':
+                      in_str = True
+                      res.append(c)
+                      j += 1
+                  elif c == ",":
+                      k = j + 1
+                      while k < m and out[k] in " \t\r\n":
+                          k += 1
+                      if k < m and out[k] in "}]":
+                          j += 1
+                      else:
+                          res.append(c)
+                          j += 1
+                  else:
+                      res.append(c)
+                      j += 1
+              return "".join(res)
+
+          strict_files = ["lazy-lock.json"] + sorted(glob.glob("snippets/**/*.json", recursive=True))
+          jsonc_files = sorted(glob.glob(".vscode/*.json"))
+
+          failed = False
+          for path in strict_files:
+              try:
+                  json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+              except Exception as exc:
+                  print(f"FAIL JSON {path}: {exc}", file=sys.stderr)
+                  failed = True
+
+          for path in jsonc_files:
+              try:
+                  json.loads(strip_jsonc(pathlib.Path(path).read_text(encoding="utf-8")))
+              except Exception as exc:
+                  print(f"FAIL JSONC {path}: {exc}", file=sys.stderr)
+                  failed = True
+
+          if failed:
+              sys.exit(1)
+          print(f"Validated {len(strict_files)} JSON and {len(jsonc_files)} JSONC files.")
+          PY
+
+      - name: Run Neovim headless loadfile smoke check
+        run: |
+          nvim --headless -u NONE -c 'lua
+            local files = { "init.lua" }
+            for _, f in ipairs(vim.fn.globpath("lua", "**/*.lua", false, true)) do
+              table.insert(files, f)
+            end
+            table.sort(files)
+            local errors = {}
+            for _, f in ipairs(files) do
+              local chunk, err = loadfile(f)
+              if not chunk then
+                table.insert(errors, f .. ": " .. tostring(err))
+              end
+            end
+            if #errors > 0 then
+              for _, e in ipairs(errors) do
+                io.stderr:write(e .. "\n")
+              end
+              vim.cmd("cquit 1")
+            end
+            print("loadfile ok: " .. #files .. " Lua files")
+          ' +qa
