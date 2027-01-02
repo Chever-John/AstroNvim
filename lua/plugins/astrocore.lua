@@ -90,7 +90,7 @@ return {
           format = diagnostic_summary,
         },
         float = diagnostic_float,
-        update_in_insert = true,
+        update_in_insert = false,
         underline = false,
       },
       autocmds = {

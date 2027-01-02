@@ -49,8 +49,12 @@ jobs:
 
       - name: Check conflict markers
         run: |
-          if git --no-pager grep -nI -E '^(<<<<<<<|=======|>>>>>>>)' -- '*.lua' '*.md' '*.toml' '*.yml' '*.yaml' '*.json'; then
+          if git --no-pager grep -nI -E '^(<{7}( |$)|\|{7}( |$)|>{7}( |$))' -- '*.lua' '*.md' '*.toml' '*.yml' '*.yaml' '*.json'; then
             echo "Conflict markers detected" >&2
+            exit 1
+          fi
+          if git --no-pager grep -nI -E '^={7}$' -- '*.lua' '*.toml' '*.yml' '*.yaml' '*.json'; then
+            echo "Conflict separator markers detected" >&2
             exit 1
           fi
 
@@ -141,7 +145,7 @@ jobs:
                       j += 1
               return "".join(res)
 
-          strict_files = ["lazy-lock.json"] + sorted(glob.glob("snippets/**/*.json", recursive=True))
+          strict_files = [".luarc.json", "lazy-lock.json"] + sorted(glob.glob("snippets/**/*.json", recursive=True))
           jsonc_files = sorted(glob.glob(".vscode/*.json"))
 
           failed = False
@@ -186,4 +190,44 @@ jobs:
               vim.cmd("cquit 1")
             end
             print("loadfile ok: " .. #files .. " Lua files")
+          ' +qa
+
+  nightly-smoke:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Neovim nightly
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/neovim/neovim/releases/download/nightly/nvim-linux-x86_64.tar.gz" -o /tmp/nvim-nightly.tar.gz
+          sudo tar -C /opt -xzf /tmp/nvim-nightly.tar.gz
+          sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
+          nvim --version | head -n 1
+
+      - name: Run Neovim nightly headless loadfile smoke check
+        run: |
+          nvim --headless -u NONE -c 'lua
+            local files = { "init.lua" }
+            for _, f in ipairs(vim.fn.globpath("lua", "**/*.lua", false, true)) do
+              table.insert(files, f)
+            end
+            table.sort(files)
+            local errors = {}
+            for _, f in ipairs(files) do
+              local chunk, err = loadfile(f)
+              if not chunk then
+                table.insert(errors, f .. ": " .. tostring(err))
+              end
+            end
+            if #errors > 0 then
+              for _, e in ipairs(errors) do
+                io.stderr:write(e .. "\n")
+              end
+              vim.cmd("cquit 1")
+            end
+            print("nightly loadfile ok: " .. #files .. " Lua files")
           ' +qa

@@ -131,18 +131,35 @@ local function trash_command(path)
   return nil
 end
 
-local function trash_path(path)
+local function trash_path(path, on_done)
   local cmd = trash_command(path)
   if not cmd then
     vim.notify("No trash command found (install trash, trash-cli, or gio)", vim.log.levels.ERROR)
-    return false
+    if on_done then
+      on_done(false)
+    end
+    return
   end
-  vim.fn.system(cmd)
-  if vim.v.shell_error ~= 0 then
-    vim.notify("Failed to trash: " .. path, vim.log.levels.ERROR)
-    return false
+  local started, err = pcall(
+    vim.system,
+    cmd,
+    { text = true },
+    vim.schedule_wrap(function(obj)
+      if obj.code ~= 0 then
+        local detail = (obj.stderr and obj.stderr ~= "") and (": " .. vim.trim(obj.stderr)) or ""
+        vim.notify("Failed to trash: " .. path .. detail, vim.log.levels.ERROR)
+      end
+      if on_done then
+        on_done(obj.code == 0)
+      end
+    end)
+  )
+  if not started then
+    vim.notify("Failed to trash: " .. path .. ": " .. tostring(err), vim.log.levels.ERROR)
+    if on_done then
+      on_done(false)
+    end
   end
-  return true
 end
 
 -- Trash the target
@@ -161,9 +178,9 @@ local function trash(state)
       return
     end
 
-    trash_path(node.path)
-
-    require("neo-tree.sources.manager").refresh(state)
+    trash_path(node.path, function()
+      require("neo-tree.sources.manager").refresh(state)
+    end)
   end)
 end
 
@@ -188,11 +205,15 @@ local function trash_visual(state, selected_nodes)
       return
     end
 
+    local remaining = #paths_to_trash
     for _, path in ipairs(paths_to_trash) do
-      trash_path(path)
+      trash_path(path, function()
+        remaining = remaining - 1
+        if remaining == 0 then
+          require("neo-tree.sources.manager").refresh(state)
+        end
+      end)
     end
-
-    require("neo-tree.sources.manager").refresh(state)
   end)
 end
 

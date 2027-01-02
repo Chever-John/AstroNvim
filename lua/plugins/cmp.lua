@@ -12,8 +12,8 @@ local function tailwind(entry, item, raw_kind)
 
   local nhc_ok, nhc = pcall(require, "nvim-highlight-colors")
   if nhc_ok and type(nhc.format) == "function" then
-    local proxy = nhc.format(doc, { kind = "Color", abbr = item.abbr })
-    if proxy and proxy.abbr_hl_group and proxy.abbr and proxy.abbr ~= "" then
+    local fmt_ok, proxy = pcall(nhc.format, doc, { kind = "Color", abbr = item.abbr })
+    if fmt_ok and proxy and proxy.abbr_hl_group and proxy.abbr and proxy.abbr ~= "" then
       item.kind = " " .. proxy.abbr .. " "
       item.kind_hl_group = proxy.abbr_hl_group
       return
@@ -180,6 +180,7 @@ return {
     "AstroNvim/astroui",
   },
   opts = function(_, opts)
+    local cmp_str
     opts.sources = opts.sources or {}
     local has_luasnip = vim.iter(opts.sources):any(function(source)
       return source.name == "luasnip"
@@ -199,14 +200,16 @@ return {
       formatting = {
         expandable_indicator = true,
         format = function(entry, item)
-          local str = require "cmp.utils.str"
+          if not cmp_str then
+            cmp_str = require "cmp.utils.str"
+          end
           local widths = {
             abbr = vim.g.cmp_widths and vim.g.cmp_widths.abbr or 30,
             menu = vim.g.cmp_widths and vim.g.cmp_widths.menu or 30,
           }
           for key, width in pairs(widths) do
-            if item[key] and vim.fn.strdisplaywidth(str.trim(item[key])) > width then
-              item[key] = vim.fn.strcharpart(str.trim(item[key]), 0, width - 1) .. "…"
+            if item[key] and vim.fn.strdisplaywidth(cmp_str.trim(item[key])) > width then
+              item[key] = vim.fn.strcharpart(cmp_str.trim(item[key]), 0, width - 1) .. "…"
             end
           end
 

@@ -18,14 +18,24 @@ return {
                 "<cmd>VenvSelect<CR>",
                 desc = "Select VirtualEnv",
               }
-              maps.n["<leader>lV"] = {
+              maps.n["<Leader>lV"] = {
                 function()
-                  utils.notify("Current Env:" .. require("venv-selector").get_active_venv(), vim.log.levels.INFO)
+                  local vs_ok, vs = pcall(require, "venv-selector")
+                  local active_venv
+                  if vs_ok then
+                    if type(vs.venv) == "function" then
+                      active_venv = vs.venv()
+                    elseif type(vs.get_active_venv) == "function" then
+                      active_venv = vs.get_active_venv()
+                    end
+                  end
+                  local label = (type(active_venv) == "string" and active_venv ~= "") and active_venv or "none"
+                  vim.api.nvim_echo({ { "Current Env: " .. label, "Normal" } }, true, {})
                 end,
                 desc = "Show Current VirtualEnv",
               }
             end
-            maps.n["<leader>lo"] = {
+            maps.n["<Leader>lo"] = {
               "<cmd>PyrightOrganizeImports<CR>",
               desc = "Organize Imports",
             }
@@ -38,21 +48,31 @@ return {
             if not c.settings.python then
               c.settings.python = {}
             end
-            c.settings.python.pythonPath = vim.fn.exepath "python"
+            if not c.settings.python.pythonPath or c.settings.python.pythonPath == "" then
+              local python = vim.fn.exepath "python"
+              if python == "" then
+                python = vim.fn.exepath "python3"
+              end
+              if python ~= "" then
+                c.settings.python.pythonPath = python
+              end
+            end
           end,
           filetypes = { "python" },
           single_file_support = true,
-          root_dir = function(...)
-            local util = require "lspconfig.util"
-            return util.find_git_ancestor(...)
-              or util.root_pattern(
+          root_dir = function(fname)
+            if not fname or fname == "" then
+              return nil
+            end
+            return vim.fs.root(fname, ".git")
+              or vim.fs.root(fname, {
                 "pyproject.toml",
                 "setup.py",
                 "setup.cfg",
                 "requirements.txt",
                 "Pipfile",
-                "pyrightconfig.json"
-              )(...)
+                "pyrightconfig.json",
+              })
           end,
           settings = {
             basedpyright = {
