@@ -5,7 +5,7 @@ Repository guidance for AI coding agents working in `Chever-John/AstroNvim`.
 ## Runtime & Architecture Constraints
 
 - Base framework: AstroNvim `v7.x` (`v7.1.3`) on Neovim `v0.12.x+` (AstroNvim v7 drops Neovim `< 0.12`).
-- Completion engine: `hrsh7th/nvim-cmp` via `astrocommunity.completion.nvim-cmp` (do not re-enable `blink.cmp`).
+- Completion engine: AstroNvim v7 built-in `saghen/blink.cmp` (`v1.x`) + `LuaSnip` preset (`lua/plugins/blink.lua`); `astrocommunity.completion.nvim-cmp` and `lua/plugins/cmp.lua` are removed. `rcarriga/cmp-dap` is retained by AstroNvim v7 core `dap.lua` via `saghen/blink.compat`.
 - Treesitter: `nvim-treesitter` uses the `main` branch managed by `AstroCore` (`opts.treesitter`, with `opts_extend = { "treesitter.ensure_installed" }`). Requires `tree-sitter-cli` (declared in `mason-tool-installer`). Do not add `jsonc` to `ensure_installed` (removed as a standalone parser in `main`).
 - Mason: use `"mason-org/mason.nvim"` / `"mason-org/mason-lspconfig.nvim"` (v2) to match AstroNvim v7 core specs.
 - LSP: AstroLSP v5 delegates to native `vim.lsp.config(server, config)`; use `before_init` instead of deprecated `on_new_config`.
