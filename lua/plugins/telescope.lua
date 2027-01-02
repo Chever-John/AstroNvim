@@ -5,6 +5,8 @@ local is_available = require("astrocore").is_available
 ---@type LazySpec
 return {
   "nvim-telescope/telescope.nvim",
+  lazy = true,
+  cmd = "Telescope",
   --- 开始配置 AstroNvim 的核心插件（astrocore）。这里主要用于修改 astrocore 的 mappings 表，从而添加或更改 telescope 的 键映射。
   specs = {
     {

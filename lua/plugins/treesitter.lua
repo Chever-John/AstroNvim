@@ -1,7 +1,31 @@
 -- Neovim 0.12 移除了 query predicate/directive 注册时 `all = false` 的兼容层，
 -- 且即使 `all = false`，`iter_matches` 也会为每个捕获返回 TSNode 列表；
 -- 而已归档的 nvim-treesitter master 仍期待单个 TSNode。
--- 下面在 init 中补齐 TSNode 列表兼容，迁移到 nvim-treesitter main 分支后应删除本 shim。
+-- 下面在按需加载时补齐 TSNode 列表兼容，迁移到 nvim-treesitter main 分支后应删除本 shim。
+local tsnode_mt
+
+local function probe_tsnode(u)
+  return u:type()
+end
+
+local function is_node_userdata(value)
+  if type(value) ~= "userdata" then
+    return false
+  end
+  local mt = getmetatable(value)
+  if mt and mt == tsnode_mt then
+    return true
+  end
+  local ok, node_type = pcall(probe_tsnode, value)
+  if ok and type(node_type) == "string" then
+    if mt and not tsnode_mt then
+      tsnode_mt = mt
+    end
+    return true
+  end
+  return false
+end
+
 local function patch_treesitter_query_results()
   local queries = require "nvim-treesitter.query"
   if queries.__nvim012_node_result_compat then
@@ -13,16 +37,6 @@ local function patch_treesitter_query_results()
       return entry[#entry]
     end
     return entry
-  end
-
-  local function is_node_userdata(value)
-    if type(value) ~= "userdata" then
-      return false
-    end
-    local ok, parent = pcall(function()
-      return value.parent
-    end)
-    return ok and type(parent) == "function"
   end
 
   local function is_node_list(value)
@@ -56,7 +70,17 @@ local function patch_treesitter_query_results()
   end
 
   local function normalize(value, seen)
-    if type(value) ~= "table" or seen[value] then
+    if type(value) ~= "table" then
+      return value
+    end
+    -- Fast path: unwrap strict single-element { TSNode } lists without allocating or tracking in `seen`.
+    local k1, v1 = next(value)
+    if k1 == 1 and next(value, k1) == nil and is_node_userdata(v1) then
+      return v1
+    end
+    if not seen then
+      seen = {}
+    elseif seen[value] then
       return value
     end
     seen[value] = true
@@ -66,9 +90,11 @@ local function patch_treesitter_query_results()
     end
 
     for key, child in pairs(value) do
-      local normalized = normalize(child, seen)
-      if normalized ~= child then
-        value[key] = normalized
+      if type(child) == "table" then
+        local normalized = normalize(child, seen)
+        if normalized ~= child then
+          value[key] = normalized
+        end
       end
     end
     return value
@@ -78,7 +104,10 @@ local function patch_treesitter_query_results()
     local iterator = original(...)
     return function()
       local match = iterator()
-      return match and normalize(match, {})
+      if type(match) ~= "table" then
+        return match
+      end
+      return normalize(match)
     end
   end
   queries.__nvim012_node_result_compat = true
@@ -196,17 +225,30 @@ local function apply_nvim_012_compat(plugin)
   end
 end
 
+local function set_prefer_git()
+  -- 部分解析器（如 jsonc，托管在 gitlab）的 tarball 下载地址会 404，
+  -- 导致 "Error during tarball extraction"；统一改用 git 拉取更稳。
+  local ok, install = pcall(require, "nvim-treesitter.install")
+  if ok then
+    install.prefer_git = true
+  end
+end
+
 ---@type LazySpec
 return {
   "nvim-treesitter/nvim-treesitter",
   init = function(plugin)
-    apply_nvim_012_compat(plugin)
-    -- 部分解析器（如 jsonc，托管在 gitlab）的 tarball 下载地址会 404，
-    -- 导致 "Error during tarball extraction"；统一改用 git 拉取更稳。
-    local ok, install = pcall(require, "nvim-treesitter.install")
-    if ok then
-      install.prefer_git = true
+    -- 空启动（无文件参数）仅注册 rtp，避免启动期提前加载 nvim-treesitter.* 重模块。
+    require("lazy.core.loader").add_to_rtp(plugin)
+    if vim.fn.argc(-1) > 0 then
+      apply_nvim_012_compat(plugin)
+      set_prefer_git()
     end
+  end,
+  config = function(plugin, opts)
+    apply_nvim_012_compat(plugin)
+    set_prefer_git()
+    require "astronvim.plugins.configs.nvim-treesitter"(plugin, opts)
   end,
   opts = {
     ensure_installed = {
