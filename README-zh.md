@@ -279,7 +279,7 @@ Selene 是一个用 Rust 编写的快速、现代的 Lua 代码静态分析工�
 
 ### render-markdown 组件
 
-早期使用 `pylatexenc`（`latex2text`）渲染 LaTeX 公式。当前 `lua/plugins/pack-markdown.lua` 已改为按 `ft` 懒加载（移除多余的 `event = "VeryLazy"`），并将 `latex.executable` 指向 `vim.fn.expand "~/.local/bin/latexencode"`：
+早期使用 `pylatexenc`（`latex2text`）渲染 LaTeX 公式。当前 `lua/plugins/pack-markdown.lua` 已改为按 `ft` 懒加载（移除多余的 `event = "VeryLazy"`），并通过有效字段 `latex.converter` 动态探测 `latex2text`、`latexencode` 与 `~/.local/bin/latexencode`（均不可用时自动将 `latex.enabled` 设为 `false`，避免 health 告警）：
 
 ```shell
 # 使用 pipx 安装 (推荐，避免污染系统 Python)
@@ -297,15 +297,11 @@ pip install pylatexenc
 {
   "MeanderingProgrammer/render-markdown.nvim",
   ft = { "markdown", "markdown.mdx" },
-  opts = {
-    bullet = {
-      right_pad = 1,
-    },
-    latex = {
-      enabled = true,
-      executable = vim.fn.expand "~/.local/bin/latexencode",
-    },
-  },
+  opts = function(_, opts)
+    opts.bullet = { right_pad = 1 }
+    opts.latex = latex_config()
+    return opts
+  end,
   dependencies = { "nvim-treesitter/nvim-treesitter", "echasnovski/mini.nvim" },
 },
 ```

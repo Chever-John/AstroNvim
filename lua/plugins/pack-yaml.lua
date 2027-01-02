@@ -5,9 +5,10 @@ return {
   {
     "b0o/SchemaStore.nvim",
     lazy = true,
-    dependencies = {
+    specs = {
       {
         "AstroNvim/astrolsp",
+        optional = true,
         ---@type AstroLSPOpts
         opts = {
           ---@diagnostic disable: missing-fields

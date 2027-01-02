@@ -23,6 +23,22 @@ local function markdownlint()
   return linter
 end
 
+-- 动态探测可用的 LaTeX 转换器；均不可用时关闭渲染以避免 health 报错
+local function latex_config()
+  local local_latexencode = vim.fn.expand "~/.local/bin/latexencode"
+  local candidates = {
+    vim.fn.exepath "latex2text",
+    vim.fn.exepath "latexencode",
+    vim.fn.executable(local_latexencode) == 1 and local_latexencode or "",
+  }
+  for _, candidate in ipairs(candidates) do
+    if candidate ~= "" then
+      return { enabled = true, converter = candidate }
+    end
+  end
+  return { enabled = false, converter = "latex2text" }
+end
+
 ---@type LazySpec
 return {
   {
@@ -110,15 +126,11 @@ return {
   {
     "MeanderingProgrammer/render-markdown.nvim",
     ft = { "markdown", "markdown.mdx" },
-    opts = {
-      bullet = {
-        right_pad = 1,
-      },
-      latex = {
-        enabled = true,
-        executable = vim.fn.expand "~/.local/bin/latexencode",
-      },
-    },
+    opts = function(_, opts)
+      opts.bullet = { right_pad = 1 }
+      opts.latex = latex_config()
+      return opts
+    end,
     dependencies = { "nvim-treesitter/nvim-treesitter", "echasnovski/mini.nvim" },
   },
   {
