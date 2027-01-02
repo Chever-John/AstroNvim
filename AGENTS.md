@@ -4,10 +4,11 @@ Repository guidance for AI coding agents working in `Chever-John/AstroNvim`.
 
 ## Runtime & Architecture Constraints
 
-- Base framework: AstroNvim `v5.2.6` on Neovim `v0.12.x` (supports `v0.10+` where guarded).
+- Base framework: AstroNvim `v7.x` (`v7.1.3`) on Neovim `v0.12.x+` (AstroNvim v7 drops Neovim `< 0.12`).
 - Completion engine: `hrsh7th/nvim-cmp` via `astrocommunity.completion.nvim-cmp` (do not re-enable `blink.cmp`).
-- Keep `nvim-treesitter` on the `master` branch (`main = "nvim-treesitter.configs"`) until AstroNvim migrates and an explicit upgrade PR covers textobjects/context/rainbow compatibility.
-- Keep `"williamboman/mason.nvim"` as the spec reference while AstroNvim `v5.2.6` core files still hardcode that repository name.
+- Treesitter: `nvim-treesitter` uses the `main` branch managed by `AstroCore` (`opts.treesitter`, with `opts_extend = { "treesitter.ensure_installed" }`). Requires `tree-sitter-cli` (declared in `mason-tool-installer`). Do not add `jsonc` to `ensure_installed` (removed as a standalone parser in `main`).
+- Mason: use `"mason-org/mason.nvim"` / `"mason-org/mason-lspconfig.nvim"` (v2) to match AstroNvim v7 core specs.
+- LSP: AstroLSP v5 delegates to native `vim.lsp.config(server, config)`; use `before_init` instead of deprecated `on_new_config`.
 - Commenting on Neovim `0.11+` uses built-in `gc`/`gcc` (`Comment.nvim` is disabled by AstroNvim core). Custom `<C-_>` mapping lives in `lua/mapping.lua`; `goctl` `commentstring` lives in `lua/plugins/astrocore.lua`.
 - Notifications use `snacks.notifier` (`lua/plugins/snacks.lua`, `level = vim.log.levels.WARN`; `nvim-notify` removed). Indentation detection uses AstroNvim built-in `guess-indent.nvim` (`vim-sleuth` removed; Go 4-column hard tabs live in `lua/plugins/pack-go.lua`). `git-blame.nvim` defaults to disabled and lazy-loads via `:GitBlame*` commands.
 - Do not modify `~/.local/share/nvim/lazy/` checkouts or run destructive `:Lazy clean` during automated tasks.

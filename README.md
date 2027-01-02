@@ -1,12 +1,12 @@
 # Chever-John AstroNvim
 
-Personal Neovim configuration built on [AstroNvim](https://github.com/AstroNvim/AstroNvim) `v5.2.6`, targeting Neovim `v0.12.x` (`v0.10+` compatibility guarded where applicable).
+Personal Neovim configuration built on [AstroNvim](https://github.com/AstroNvim/AstroNvim) `v7.x` (`v7.1.3`), targeting Neovim `v0.12.x+`.
 
 For Chinese notes and troubleshooting, see [README-zh.md](README-zh.md).
 
 ## Architecture Overview
 
-1. **Bootstrap & Plugin Manager**: `init.lua` → `lua/lazy_setup.lua` (`lazy.nvim` + AstroNvim `v5`)
+1. **Bootstrap & Plugin Manager**: `init.lua` → `lua/lazy_setup.lua` (`lazy.nvim` + AstroNvim `v7`)
 2. **Community Presets**: `lua/community.lua` (`nvim-cmp`, `auto-session-restore`, `leetcode-nvim`, `nvcheatsheet-nvim`, `nvim-lsp-file-operations`)
 3. **Core & Mappings**: `lua/mapping.lua`, `lua/utils.lua`, `lua/ui.lua`, `lua/plugins/astrocore.lua`, `lua/plugins/astrolsp.lua`, `lua/plugins/astroui.lua`
 4. **Completion, Formatting & Linting**: `nvim-cmp` + `LuaSnip` (`snippets/`), `conform.nvim`, `nvim-lint` (replaces `none-ls.nvim` / `mason-null-ls.nvim`)
@@ -57,7 +57,9 @@ It also validates `snippets/**/*.json` (strict JSON), `.vscode/*.json` (JSONC wi
 ## Maintenance Notes
 
 - `nvim-cmp` is the sole completion engine; `blink.cmp` is disabled/removed from `lazy-lock.json`.
-- `nvim-treesitter` remains on the `master` branch (`main = "nvim-treesitter.configs"`) until AstroNvim migrates cleanly.
-- `"williamboman/mason.nvim"` is kept to match AstroNvim `v5.2.6` core plugin specs.
+- `nvim-treesitter` uses the `main` branch managed by `AstroCore` (`opts.treesitter`) and requires `tree-sitter-cli` (via Mason or Homebrew).
+- `"mason-org/mason.nvim"` / `"mason-org/mason-lspconfig.nvim"` (v2) match AstroNvim v7 core plugin specs.
+- AstroLSP v5 delegates to native `vim.lsp.config`; `gopls`, `jsonls`, and `yamlls` use `before_init` instead of `on_new_config`.
+- Notifications use `snacks.notifier` (`level = vim.log.levels.WARN`); indentation uses `guess-indent.nvim` (Go excluded for 4-col hard tabs); `git-blame.nvim` defaults to disabled and lazy-loads on `:GitBlame*`.
 - On Neovim `0.11+`, commenting uses built-in `gc`/`gcc` (`Comment.nvim` is disabled by AstroNvim core); `<C-_>` is mapped in `lua/mapping.lua`.
 - See [AGENTS.md](AGENTS.md) for repository conventions and local validation commands.

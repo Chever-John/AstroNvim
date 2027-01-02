@@ -1,17 +1,17 @@
 # NVIM
 
-个人 Neovim 配置仓库，基于 [AstroNvim](https://github.com/AstroNvim/AstroNvim) `v5.2.6`（适配 Neovim `v0.12.x`，关键位置兼容 `v0.10+`）。英文概览见 [README.md](README.md)，外部依赖安装见 [install-dep.md](install-dep.md)。
+个人 Neovim 配置仓库，基于 [AstroNvim](https://github.com/AstroNvim/AstroNvim) `v7.x`（`v7.1.3`，要求 Neovim `v0.12.x+`）。英文概览见 [README.md](README.md)，外部依赖安装见 [install-dep.md](install-dep.md)。
 
 ## 当前架构要点
 
 - **补全引擎**：通过 `astrocommunity.completion.nvim-cmp` 统一使用 `hrsh7th/nvim-cmp` + `LuaSnip`（已移除 `blink.cmp`）。
+- **Treesitter**：已迁移至 `nvim-treesitter` `main` 分支并由 `AstroCore`（`opts.treesitter`）统一管理，彻底移除旧 Neovim 0.12 `TSNode[]` 兼容 shim；需安装 `tree-sitter-cli`（已加入 `mason-tool-installer`）。
+- **Mason 与 LSP**：已升级至 `mason-org/mason.nvim` v2 / `mason-lspconfig.nvim` v2；`AstroLSP` v5 直接对接原生 `vim.lsp.config`，`gopls`/`jsonls`/`yamlls` 已改用 `before_init`。
+- **通知、Blame 与缩进**：通知收敛至 `snacks.notifier`（`level = WARN`），缩进收敛至内置 `guess-indent.nvim`（Go 四格硬 Tab 保留在 `pack-go.lua`），`git-blame.nvim` 默认关闭并按 `:GitBlame*` 命令懒加载。
 - **格式化与静态检查**：使用 `stevearc/conform.nvim` 与 `mfussenegger/nvim-lint` 组合（不再使用 `none-ls.nvim` / `mason-null-ls.nvim`）。
 - **语言包**：位于 `lua/plugins/pack-*.lua`（Go 详见 [docs/langs/pack-go.md](docs/langs/pack-go.md)）。
 - **注释快捷键**：Neovim `0.11+` 上 AstroNvim 默认禁用 `Comment.nvim`，改用内置 `gc`/`gcc`；`<C-_>` 映射已迁移至 `lua/mapping.lua`，`goctl` 的 `commentstring` 在 `lua/plugins/astrocore.lua` 设置。
-- **启动与懒加载优化**：未激活主题（`catppuccin` / `tokyonight`）、`yanky.nvim`、`nvim-dap-ui`、`overseer.nvim`、`render-markdown.nvim`、`vim-maketable` 等均已收敛为按需加载；`statusline.lua` 对 `get_hlgroup` 增加缓存并在 `ColorScheme` / `User AstroColorScheme` 时失效。
-- **质量与 CI**：仓库内置 `stylua.toml`、`selene.toml` 与 `.github/workflows/ci.yml`，覆盖 `selene`、`stylua --check`、JSON/JSONC 校验、冲突标记检查以及 Neovim headless `loadfile` 语法冒烟校验。
-
-> **注**：当前仍保留 `nvim-treesitter` `master` 分支与 `"williamboman/mason.nvim"` 引用名，以匹配 AstroNvim `v5.2.6` 核心依赖。
+- **质量与 CI**：仓库内置 `stylua.toml`、`selene.toml`、`.luarc.json` 与 `.github/workflows/ci.yml`，覆盖 `selene`、`stylua --check`、JSON/JSONC 校验、冲突标记检查、Neovim `v0.12.5` 与 `nightly` headless `loadfile` 冒烟校验。
 
 ## 我的 lsp
 
