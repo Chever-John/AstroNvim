@@ -7,7 +7,11 @@
 - **补全引擎**：使用 AstroNvim v7 内置的 `saghen/blink.cmp`（`v1.x`）+ `LuaSnip` 预设（见 `lua/plugins/blink.lua`）；已移除 `astrocommunity.completion.nvim-cmp` 与 `nvim-cmp` 系列插件（`cmp-dap` 由 AstroNvim v7 核心通过 `blink.compat` 保留）。
 - **Treesitter**：已迁移至 `nvim-treesitter` `main` 分支并由 `AstroCore`（`opts.treesitter`）统一管理，彻底移除旧 Neovim 0.12 `TSNode[]` 兼容 shim；需安装 `tree-sitter-cli`（已加入 `mason-tool-installer`）。
 - **Mason 与 LSP**：已升级至 `mason-org/mason.nvim` v2 / `mason-lspconfig.nvim` v2；`AstroLSP` v5 直接对接原生 `vim.lsp.config`，`gopls`/`jsonls`/`yamlls` 已改用 `before_init`。
-- **通知、Blame 与缩进**：通知收敛至 `snacks.notifier`（`level = WARN`），缩进收敛至内置 `guess-indent.nvim`（Go 四格硬 Tab 保留在 `pack-go.lua`），`git-blame.nvim` 默认关闭并按 `:GitBlame*` 命令懒加载。
+- **通知、Snacks、Blame 与缩进**：通知收敛至 `snacks.notifier`（`level = WARN`），并开启 `snacks.scratch`（`<Leader>.` / `<Leader>f.`）、`snacks.gitbrowse`（`<Leader>go`）与 `snacks.picker`（高频检索与按需 `telescope.nvim` 混合使用）；`which-key.nvim` 启用 `preset = "helix"`；缩进收敛至内置 `guess-indent.nvim`（Go 四格硬 Tab 保留在 `pack-go.lua`）；`git-blame.nvim` 默认关闭并按 `:GitBlame*` 命令懒加载。
+- **按需懒加载现代 UX 插件速查**（均不增加 0 参数启动加载数）：
+  - 编辑器增强：`oil.nvim`（`-`）、`tiny-inline-diagnostic.nvim`（`LspAttach`，关闭原生 `virtual_text`）、`quicker.nvim`（`<Leader>xQ`/`<Leader>xL`，`qf` 内 `>`/`<`）、`multicursor.nvim`（`<C-n>`、`<Leader>M{j,k,n,p,x,a,t}`）
+  - 工作流效率：`codediff.nvim`（`<Leader>gD` 实时评审、`<Leader>gL` 历史）、`nvim-dap-view`（替代 `nvim-dap-ui`，`<Leader>du` / `<Leader>dw`）、`dmtrKovalenko/fff`（`<Leader>fd` 文件、`<Leader>fz` 模糊/纯文本搜索）、`treewalker.nvim`（`<M-hjkl>` 移动、`<M-HJKL>` 交换）
+  - 语言与协作：`goplements.nvim`（`<Leader>le`，`:GoplementsToggle`）、`godoc.nvim`（`<Leader>fD`）、`atlas.nvim`（`<Leader>ga` / `<Leader>gR`）、`mdkite.nvim` + `kitehost.nvim`（替代 `markdown-preview.nvim`，`<Leader>lz` / `<Leader>lZ`）
 - **格式化与静态检查**：使用 `stevearc/conform.nvim` 与 `mfussenegger/nvim-lint` 组合（不再使用 `none-ls.nvim` / `mason-null-ls.nvim`）。
 - **语言包**：位于 `lua/plugins/pack-*.lua`（Go 详见 [docs/langs/pack-go.md](docs/langs/pack-go.md)）。
 - **注释快捷键**：Neovim `0.11+` 上 AstroNvim 默认禁用 `Comment.nvim`，改用内置 `gc`/`gcc`；`<C-_>` 映射已迁移至 `lua/mapping.lua`，`goctl` 的 `commentstring` 在 `lua/plugins/astrocore.lua` 设置。

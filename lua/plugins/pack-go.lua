@@ -304,6 +304,37 @@ return {
     },
   },
   {
+    "maxandron/goplements.nvim",
+    ft = "go",
+    cmd = { "GoplementsEnable", "GoplementsDisable", "GoplementsToggle" },
+    specs = {
+      {
+        "AstroNvim/astrocore",
+        opts = function(_, opts)
+          opts.mappings.n["<Leader>le"] = { "<Cmd>GoplementsToggle<CR>", desc = "Toggle Go interface annotations" }
+        end,
+      },
+    },
+    opts = {},
+  },
+  {
+    "fredrikaverpil/godoc.nvim",
+    version = "*",
+    cmd = "GoDoc",
+    lazy = true,
+    specs = {
+      {
+        "AstroNvim/astrocore",
+        opts = function(_, opts)
+          opts.mappings.n["<Leader>fD"] = { "<Cmd>GoDoc<CR>", desc = "GoDoc search" }
+        end,
+      },
+    },
+    opts = {
+      picker = { type = "snacks" },
+    },
+  },
+  {
     "echasnovski/mini.icons",
     optional = true,
     opts = {

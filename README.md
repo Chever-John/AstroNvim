@@ -60,6 +60,11 @@ It also validates `snippets/**/*.json` (strict JSON), `.vscode/*.json` (JSONC wi
 - `nvim-treesitter` uses the `main` branch managed by `AstroCore` (`opts.treesitter`) and requires `tree-sitter-cli` (via Mason or Homebrew).
 - `"mason-org/mason.nvim"` / `"mason-org/mason-lspconfig.nvim"` (v2) match AstroNvim v7 core plugin specs.
 - AstroLSP v5 delegates to native `vim.lsp.config`; `gopls`, `jsonls`, and `yamlls` use `before_init` instead of `on_new_config`.
-- Notifications use `snacks.notifier` (`level = vim.log.levels.WARN`); indentation uses `guess-indent.nvim` (Go excluded for 4-col hard tabs); `git-blame.nvim` defaults to disabled and lazy-loads on `:GitBlame*`.
+- Notifications use `snacks.notifier` (`level = vim.log.levels.WARN`); `snacks.nvim` also enables `scratch`, `gitbrowse`, and `picker` (hybrid with lazy `telescope.nvim`); `which-key.nvim` uses `preset = "helix"`. Indentation uses `guess-indent.nvim` (Go excluded for 4-col hard tabs); `git-blame.nvim` defaults to disabled and lazy-loads on `:GitBlame*`.
+- Lazy UX plugins & keymaps (all conflict-free, 0 ms startup regression):
+  - `oil.nvim` (`-`), `tiny-inline-diagnostic.nvim` (`LspAttach`, `virtual_text = false`), `quicker.nvim` (`<Leader>xQ` / `<Leader>xL`, `>` / `<` in `qf`), `multicursor.nvim` (`<C-n>`, `<Leader>M{j,k,n,p,x,a,t}`)
+  - `codediff.nvim` (`<Leader>gD` live review, `<Leader>gL` history), `nvim-dap-view` (replaces `nvim-dap-ui`, `<Leader>du` toggle, `<Leader>dw` watch), `dmtrKovalenko/fff` (`<Leader>fd` files, `<Leader>fz` fuzzy/plain grep), `treewalker.nvim` (`<M-hjkl>` move, `<M-HJKL>` swap)
+  - `goplements.nvim` (`<Leader>le` toggle Go interface annotations), `godoc.nvim` (`<Leader>fD` search via `snacks`), `atlas.nvim` (`<Leader>ga` dashboard, `<Leader>gR` review), `mdkite.nvim` + `kitehost.nvim` (replaces `markdown-preview.nvim`, `<Leader>lz` toggle, `<Leader>lZ` stop)
+  - `snacks.scratch` (`<Leader>.` toggle, `<Leader>f.` select), `snacks.gitbrowse` (`<Leader>go` `n`/`x`)
 - On Neovim `0.11+`, commenting uses built-in `gc`/`gcc` (`Comment.nvim` is disabled by AstroNvim core); `<C-_>` is mapped in `lua/mapping.lua`.
 - See [AGENTS.md](AGENTS.md) for repository conventions and local validation commands.
