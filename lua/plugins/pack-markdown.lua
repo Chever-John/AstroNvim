@@ -86,7 +86,7 @@ return {
   },
   {
     "selimacerbas/mdkite.nvim",
-    dependencies = { "selimacerbas/kitehost.nvim" },
+    dependencies = { { "selimacerbas/kitehost.nvim", lazy = true } },
     cmd = "MdKite",
     lazy = true,
     opts = {
