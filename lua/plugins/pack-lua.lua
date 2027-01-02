@@ -1,5 +1,3 @@
-local utils = require "astrocore"
-
 --- check if selene config file exist.
 local function selene_configured(path)
   --- use vim.fs.find() function to search selene.toml file
@@ -21,13 +19,10 @@ return {
     },
   },
   {
-    "nvim-treesitter/nvim-treesitter",
-    optional = true,
-    opts = function(_, opts)
-      if opts.ensure_installed ~= "all" then
-        opts.ensure_installed = utils.list_insert_unique(opts.ensure_installed, { "lua", "luap" })
-      end
-    end,
+    "AstroNvim/astrocore",
+    opts = {
+      treesitter = { ensure_installed = { "lua", "luap" } },
+    },
   },
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
