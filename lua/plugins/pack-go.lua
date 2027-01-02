@@ -51,7 +51,32 @@ return {
   {
     "AstroNvim/astrocore",
     ---@type AstroCoreOpts
-    opts = { filetypes = { extension = { api = "goctl" } } },
+    opts = {
+      filetypes = { extension = { api = "goctl" } },
+      autocmds = {
+        go_indent = {
+          {
+            event = "FileType",
+            pattern = "go",
+            desc = "Use 4-column hard tabs for Go buffers",
+            callback = function(args)
+              vim.bo[args.buf].tabstop = 4
+              vim.bo[args.buf].shiftwidth = 4
+              vim.bo[args.buf].softtabstop = 4
+              vim.bo[args.buf].expandtab = false
+            end,
+          },
+        },
+      },
+    },
+  },
+  {
+    "NMAC427/guess-indent.nvim",
+    optional = true,
+    opts = function(_, opts)
+      opts.filetype_exclude =
+        require("astrocore").list_insert_unique(opts.filetype_exclude or { "netrw", "tutor" }, { "go" })
+    end,
   },
   {
     "AstroNvim/astrolsp",

@@ -9,6 +9,7 @@ Repository guidance for AI coding agents working in `Chever-John/AstroNvim`.
 - Keep `nvim-treesitter` on the `master` branch (`main = "nvim-treesitter.configs"`) until AstroNvim migrates and an explicit upgrade PR covers textobjects/context/rainbow compatibility.
 - Keep `"williamboman/mason.nvim"` as the spec reference while AstroNvim `v5.2.6` core files still hardcode that repository name.
 - Commenting on Neovim `0.11+` uses built-in `gc`/`gcc` (`Comment.nvim` is disabled by AstroNvim core). Custom `<C-_>` mapping lives in `lua/mapping.lua`; `goctl` `commentstring` lives in `lua/plugins/astrocore.lua`.
+- Notifications use `snacks.notifier` (`lua/plugins/snacks.lua`, `level = vim.log.levels.WARN`; `nvim-notify` removed). Indentation detection uses AstroNvim built-in `guess-indent.nvim` (`vim-sleuth` removed; Go 4-column hard tabs live in `lua/plugins/pack-go.lua`). `git-blame.nvim` defaults to disabled and lazy-loads via `:GitBlame*` commands.
 - Do not modify `~/.local/share/nvim/lazy/` checkouts or run destructive `:Lazy clean` during automated tasks.
 
 ## Formatting, Linting & Checks
