@@ -1,5 +1,3 @@
-local utils = require "astrocore"
-
 ---@type LazySpec
 return {
   {
@@ -14,7 +12,9 @@ return {
           ---@diagnostic disable: missing-fields
           config = {
             yamlls = {
-              on_new_config = function(config)
+              before_init = function(_, config)
+                config.settings = config.settings or {}
+                config.settings.yaml = config.settings.yaml or {}
                 config.settings.yaml.schemas = vim.tbl_deep_extend(
                   "force",
                   config.settings.yaml.schemas or {},
@@ -37,13 +37,13 @@ return {
     end,
   },
   {
-    "nvim-treesitter/nvim-treesitter",
-    optional = true,
-    opts = function(_, opts)
-      if opts.ensure_installed ~= "all" then
-        opts.ensure_installed = utils.list_insert_unique(opts.ensure_installed, { "xml", "yaml" })
-      end
-    end,
+    "AstroNvim/astrocore",
+    ---@type AstroCoreOpts
+    opts = {
+      treesitter = {
+        ensure_installed = { "xml", "yaml" },
+      },
+    },
   },
   {
     "stevearc/conform.nvim",

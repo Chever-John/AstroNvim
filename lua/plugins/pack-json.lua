@@ -1,5 +1,3 @@
-local utils = require "astrocore"
-
 ---@type LazySpec
 return {
   {
@@ -35,9 +33,12 @@ return {
           config = {
             jsonls = {
               -- lazy-load schemastore when needed
-              on_new_config = function(new_config)
-                new_config.settings.json.schemas = new_config.settings.json.schemas or {}
-                vim.list_extend(new_config.settings.json.schemas, require("schemastore").json.schemas())
+              before_init = function(_, config)
+                config.settings = config.settings or {}
+                config.settings.json = config.settings.json or {}
+                local schemas = vim.deepcopy(config.settings.json.schemas or {})
+                vim.list_extend(schemas, require("schemastore").json.schemas())
+                config.settings.json.schemas = schemas
               end,
               settings = {
                 json = {
@@ -54,13 +55,13 @@ return {
     },
   },
   {
-    "nvim-treesitter/nvim-treesitter",
-    optional = true,
-    opts = function(_, opts)
-      if opts.ensure_installed ~= "all" then
-        opts.ensure_installed = utils.list_insert_unique(opts.ensure_installed, { "json", "jsonc", "json5" })
-      end
-    end,
+    "AstroNvim/astrocore",
+    ---@type AstroCoreOpts
+    opts = {
+      treesitter = {
+        ensure_installed = { "json", "json5" },
+      },
+    },
   },
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
