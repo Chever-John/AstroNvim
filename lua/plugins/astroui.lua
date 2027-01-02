@@ -6,8 +6,6 @@
 ---@type LazySpec
 return {
   "AstroNvim/astroui",
-  version = false,
-  tag = "v3",
   dependencies = { "echasnovski/mini.icons" },
   ---@type AstroUIOpts
   opts = {
