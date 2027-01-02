@@ -1,6 +1,22 @@
 local M = {}
 local uv = vim.uv
-local is_win = uv.os_uname().version:find "Windows"
+
+local function get_parent_dir(path)
+  return path:match "(.+)/"
+end
+
+local function escape_pattern(text)
+  return text:gsub("([^%w])", "%%%1")
+end
+
+local function remove_keymap(mode, key)
+  for _, map in pairs(vim.api.nvim_get_keymap(mode)) do
+    ---@diagnostic disable-next-line: undefined-field
+    if map.lhs == key then
+      vim.api.nvim_del_keymap(mode, key)
+    end
+  end
+end
 
 function M.write_to_file(file_name, content)
   local file = io.open(file_name, "w")
@@ -8,16 +24,6 @@ function M.write_to_file(file_name, content)
     file:write(content)
     file:close()
   end
-end
-
--- 检查是否已经存在 "--config" 参数
-function M.contains_arg(args, arg)
-  for _, v in ipairs(args) do
-    if v == arg then
-      return true
-    end
-  end
-  return false
 end
 
 --- Gets a path to a package in the Mason registry.
@@ -45,13 +51,6 @@ function M.get_pkg_path(pkg, path, opts)
     end)
   end
   return ret
-end
-
-function M.get_global_npm_path()
-  if is_win then
-    return vim.fn.system "cmd.exe /c npm root -g"
-  end
-  return vim.fn.system "npm root -g"
 end
 
 function M.file_exists(filepath)
@@ -138,28 +137,12 @@ function M.get_path_type(path)
   end
 end
 
--- Function to get the base name of a file (i.e., the file name without its extension)
--- e.g lua/init.lua => lua/init
--- @param filename: The full name of the file (including its extension)
--- @return: The base name of the file
-function M.get_base_name(filename)
-  return vim.fn.fnamemodify(filename, ":r")
-end
-
 -- Function to get the extension of a file
 -- e.g ./lua/init.lua => lua
 -- @param filename: The full name of the file (including its extension)
 -- @return: The extension of the file
 function M.get_extension(filename)
   return vim.fn.fnamemodify(filename, ":e")
-end
-
--- Function to get the tail part (file name) of a file path
--- e.g ./lua/init.lua => init.lua
--- @param file_path: The full path of the file
--- @return: The file name with extension
-function M.get_file_name_with_extension(file_path)
-  return vim.fn.fnamemodify(file_path, ":t")
 end
 
 -- Function to get the filename without extension from a given path
@@ -169,49 +152,6 @@ function M.get_filename_without_extension(filepath)
   -- Use vim.fn.fnamemodify to modify the file path
   -- ":t:r" means to get the tail (filename) and remove the extension
   return vim.fn.fnamemodify(filepath, ":t:r")
-end
-
--- Function to get the current working directory relative to the given file path
--- current cwd: /path/to/.config/nvim/
--- current file_path: /path/to/.config/nvim/lua/plugins/example.lua
--- return lua/plugins/example.lua
--- @param file_path: The full path of the file
--- @return: The current working directory relative to the file path
-function M.get_cwd(file_path)
-  return vim.fn.fnamemodify(file_path, ":.")
-end
-
--- Function to get the file path relative to the home directory
--- input: /path/to/.config/nvim/lua/plugins/example.lua
--- output: ~/.config/nvim/lua/plugins/example.lua
--- @param file_path: The full path of the file
--- @return: The file path relative to the home directory
-function M.get_home(file_path)
-  return vim.fn.fnamemodify(file_path, ":~")
-end
-
--- Function to get the URI from a file path
--- input: /path/to/.config/nvim/lua/plugins/example.lua
--- output: file:///path/to/.config/nvim/lua/plugins/example.lua
--- @param file_path: The full path of the file
--- @return: The URI corresponding to the file path
-function M.get_uri(file_path)
-  return vim.uri_from_fname(file_path)
-end
-
-function M.on_confirm(prompt, callback)
-  vim.ui.input({ prompt = prompt .. " (Yes/No): " }, function(input)
-    -- 用户取消输入（Esc）时 input 为 nil
-    if type(input) ~= "string" then
-      return
-    end
-    local answer = string.lower(input)
-    if answer == "yes" or answer == "y" then
-      if callback then
-        callback()
-      end
-    end
-  end)
 end
 
 function M.select_ui(vals, prompt, callback)
@@ -257,78 +197,8 @@ function M.is_table_empty(t)
   end
 end
 
-function M.decode_json(filename)
-  -- Open the file in read mode
-  local file = io.open(filename, "r")
-  if not file then
-    return false -- File doesn't exist or cannot be opened
-  end
-
-  -- Read the contents of the file
-  local content = file:read "*all"
-  file:close()
-
-  -- Parse the JSON content
-  local json_parsed, json = pcall(vim.json.decode, content)
-  if not json_parsed or type(json) ~= "table" then
-    return false -- Invalid JSON format
-  end
-  return json
-end
-
-function M.check_json_key_exists(json, ...)
-  return vim.tbl_get(json, ...) ~= nil
-end
-
-function M.is_vue_project(bufnr)
-  local lsp_rooter
-  if type(bufnr) ~= "number" then
-    bufnr = vim.api.nvim_get_current_buf()
-  end
-  local rooter = require "astrocore.rooter"
-  if not lsp_rooter then
-    lsp_rooter = rooter.resolve("lsp", {
-      ignore = {
-        servers = function(client)
-          return not vim.tbl_contains({ "vtsls", "typescript-tools", "volar", "eslint", "tsserver" }, client.name)
-        end,
-      },
-    })
-  end
-
-  local vue_dependency = false
-  for _, root in ipairs(require("astrocore").list_insert_unique(lsp_rooter(bufnr), { vim.fn.getcwd() })) do
-    local package_json = M.decode_json(root .. "/package.json")
-    if
-      package_json
-      and (
-        M.check_json_key_exists(package_json, "dependencies", "vue")
-        or M.check_json_key_exists(package_json, "devDependencies", "vue")
-      )
-    then
-      vue_dependency = true
-      break
-    end
-  end
-
-  return vue_dependency
-end
-
-function M.is_in_list(value, list)
-  for i = 1, #list do
-    if list[i] == value then
-      return true
-    end
-  end
-  return false
-end
-
-function M.get_parent_dir(path)
-  return path:match "(.+)/"
-end
-
 function M.copy_file(source_file, target_file)
-  local parent = M.get_parent_dir(target_file)
+  local parent = get_parent_dir(target_file)
   if parent and vim.fn.isdirectory(parent) == 0 then
     local mkdir_ok = pcall(vim.fn.mkdir, parent, "p")
     if not mkdir_ok then
@@ -354,11 +224,7 @@ function M.copy_file(source_file, target_file)
   return true
 end
 
-function M.get_filename_with_extension_from_path(path)
-  return string.match(path, "([^/]+)$")
-end
-
-function M.get_launch_json_by_source_file(source_file)
+local function get_launch_json_by_source_file(source_file)
   local target_file = vim.fn.getcwd() .. "/.vscode/launch.json"
   local file_exist = M.file_exists(target_file)
   if file_exist then
@@ -371,7 +237,7 @@ function M.get_launch_json_by_source_file(source_file)
   end
 end
 
-function M.get_tasks_json_by_source_file(source_file)
+local function get_tasks_json_by_source_file(source_file)
   local target_file = vim.fn.getcwd() .. "/.vscode/tasks.json"
   local file_exist = M.file_exists(target_file)
   if file_exist then
@@ -396,18 +262,18 @@ function M.create_launch_json()
     end
     if select == "go" then
       local source_file = vim.fn.stdpath "config" .. "/.vscode/go_launch.json"
-      M.get_launch_json_by_source_file(source_file)
+      get_launch_json_by_source_file(source_file)
     elseif select == "node" then
       local source_file = vim.fn.stdpath "config" .. "/.vscode/node_launch.json"
-      M.get_launch_json_by_source_file(source_file)
+      get_launch_json_by_source_file(source_file)
     elseif select == "rust" then
       local source_file = vim.fn.stdpath "config" .. "/.vscode/rust_launch.json"
-      M.get_launch_json_by_source_file(source_file)
+      get_launch_json_by_source_file(source_file)
       source_file = vim.fn.stdpath "config" .. "/.vscode/rust_tasks.json"
-      M.get_tasks_json_by_source_file(source_file)
+      get_tasks_json_by_source_file(source_file)
     elseif select == "python" then
       local source_file = vim.fn.stdpath "config" .. "/.vscode/python_launch.json"
-      M.get_launch_json_by_source_file(source_file)
+      get_launch_json_by_source_file(source_file)
     end
   end)
 end
@@ -418,20 +284,9 @@ function M.remove_lsp_cwd(path, client_name)
   if cwd == nil then
     return nil
   end
-  cwd = M.escape_pattern(cwd)
+  cwd = escape_pattern(cwd)
 
   return path:gsub("^" .. cwd, "")
-end
-
-function M.remove_cwd(path)
-  local cwd = vim.fn.getcwd()
-  cwd = M.escape_pattern(cwd) .. "/"
-
-  return path:gsub("^" .. cwd, "")
-end
-
-function M.escape_pattern(text)
-  return text:gsub("([^%w])", "%%%1")
 end
 
 function M.get_lsp_root_dir(client_name)
@@ -451,37 +306,6 @@ function M.get_lsp_root_dir(client_name)
   end
 
   return nil
-end
-
-function M.write_log(file_name, content)
-  local file = io.open(file_name, "w")
-  if file then
-    file:write(vim.inspect(content))
-    file:close()
-  end
-end
-
-function M.save_client(client)
-  if client.name then
-    local file = io.open(client.name .. ".txt", "w")
-    if file then
-      file:write(vim.inspect(client))
-      file:close()
-    end
-  end
-end
-
-function M.extend(t, key, values)
-  local keys = vim.split(key, ".", { plain = true })
-  for i = 1, #keys do
-    local k = keys[i]
-    t[k] = t[k] or {}
-    if type(t) ~= "table" then
-      return
-    end
-    t = t[k]
-  end
-  return vim.list_extend(t, values)
 end
 
 -- This file is automatically ran last in the setup process and is a good place to configure
@@ -536,15 +360,6 @@ function M.better_search(key)
   end
 end
 
-function M.remove_keymap(mode, key)
-  for _, map in pairs(vim.api.nvim_get_keymap(mode)) do
-    ---@diagnostic disable-next-line: undefined-field
-    if map.lhs == key then
-      vim.api.nvim_del_keymap(mode, key)
-    end
-  end
-end
-
 function M.toggle_lazy_docker()
   return function()
     require("astrocore").toggle_term_cmd {
@@ -552,7 +367,7 @@ function M.toggle_lazy_docker()
       direction = "float",
       hidden = true,
       on_open = function()
-        M.remove_keymap("t", "<Esc>")
+        remove_keymap("t", "<Esc>")
       end,
       on_close = function()
         vim.api.nvim_set_keymap("t", "<Esc>", [[<C-\><C-n>]], { silent = true, noremap = true })
@@ -569,7 +384,7 @@ function M.toggle_btm()
       direction = "float",
       hidden = true,
       on_open = function()
-        M.remove_keymap("t", "<Esc>")
+        remove_keymap("t", "<Esc>")
       end,
       on_close = function()
         vim.api.nvim_set_keymap("t", "<Esc>", [[<C-\><C-n>]], { silent = true, noremap = true })
@@ -607,7 +422,7 @@ function M.toggle_lazy_git()
       direction = "float",
       hidden = true,
       on_open = function()
-        M.remove_keymap("t", "<Esc>")
+        remove_keymap("t", "<Esc>")
       end,
       on_close = function()
         vim.api.nvim_set_keymap("t", "<Esc>", [[<C-\><C-n>]], { silent = true, noremap = true })
@@ -615,37 +430,6 @@ function M.toggle_lazy_git()
       on_exit = function() end,
     }
   end
-end
-
-function M.removeValueFromTable(tbl, value)
-  for i, v in ipairs(tbl) do
-    if v == value then
-      table.remove(tbl, i)
-      return true
-    end
-  end
-  return false
-end
-
-function M.list_remove_unique(lst, vals)
-  if not lst then
-    lst = {}
-  end
-  assert(vim.islist(lst), "Provided table is not a list like table")
-  if not vim.islist(vals) then
-    vals = { vals }
-  end
-  local added = {}
-  vim.tbl_map(function(v)
-    added[v] = true
-  end, lst)
-  for _, val in ipairs(vals) do
-    if added[val] then
-      M.removeValueFromTable(lst, val)
-      added[val] = false
-    end
-  end
-  return lst
 end
 
 return M
