@@ -166,7 +166,6 @@ return {
     { "MunifTanjim/nui.nvim" },
 
     -- optional
-    { "rcarriga/nvim-notify", optional = true },
     { "nvim-tree/nvim-web-devicons", optional = true },
   },
   specs = {
